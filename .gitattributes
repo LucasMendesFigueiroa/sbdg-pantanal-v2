@@ -1,0 +1,20 @@
+# Normaliza texto no repositorio (LF), deixando o checkout a cargo do sistema.
+* text=auto
+
+# Scripts de shell precisam de LF mesmo no Windows: com CRLF o interpretador
+# falha com "bad interpreter: no such file or directory".
+*.sh text eol=lf
+
+# SQL e Python mantidos em LF para diff estavel entre Windows e Linux.
+*.sql text eol=lf
+*.py  text eol=lf
+
+# Binarios: nunca converter fim de linha.
+*.gpkg binary
+*.zip  binary
+*.png  binary
+
+# Bibliotecas de terceiros: guardadas byte a byte, como vieram do distribuidor.
+# Converter fim de linha num bundle minificado nao quebra o arquivo, mas muda o
+# seu hash -- e o hash e o que permite conferir que o codigo e mesmo o oficial.
+static/vendor/** -text

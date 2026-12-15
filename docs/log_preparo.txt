@@ -1,0 +1,64 @@
+== Preparo iniciado em 2026-11-27 12:17:44 ==
+Python 3.14.6 (sem GDAL; leitor e escritor proprios em lib_shapefile.py e lib_geopackage.py)
+Saida: pantanal.gpkg e pantanal_hidrografia.gpkg
+
+-- pantanal.gpkg: camadas do TerraBrasilis --
+   estado <- states_pantanal_biome.shp
+      registros=2  tipo=Polygon  encoding=utf-8
+      SRC: EPSG:4674 declarado no .prj
+      gravadas=2  descartadas=0
+
+   municipio <- municipalities_pantanal_biome.shp
+      registros=22  tipo=Polygon  encoding=utf-8
+      SRC: EPSG:4674 declarado no .prj
+      gravadas=22  descartadas=0
+
+   limite_bioma <- biome_border.shp
+      registros=1  tipo=Polygon  encoding=utf-8
+      SRC: EPSG:4674 declarado no .prj
+      gravadas=1  descartadas=0
+
+   unidade_conservacao <- conservation_units_pantanal_biome.shp
+      registros=19  tipo=Polygon  encoding=utf-8
+      SRC: EPSG:4674 declarado no .prj
+      gravadas=19  descartadas=0
+
+   terra_indigena <- indigenous_area_pantanal_biome.shp
+      registros=8  tipo=Polygon  encoding=utf-8
+      SRC: EPSG:4674 declarado no .prj
+      gravadas=8  descartadas=0
+
+   desmatamento_anual <- yearly_deforestation_biome_pantanal_v20260717.shp
+      registros=37155  tipo=Polygon  encoding=utf-8
+      SRC: SEM codigo EPSG no .prj -> 4674 ATRIBUIDO
+      colunas renomeadas: fid -> fid_origem (nome reservado pelo GeoPackage)
+      gravadas=37152  descartadas=3
+      anomalias (3): registro 1680: todos os aneis degenerados; registro 15631: todos os aneis degenerados; registro 24419: todos os aneis degenerados
+
+-- pantanal.gpkg: focos de calor (Programa Queimadas) --
+   foco_calor <- focos_pantanal_202608.csv
+   foco_calor <- focos_pantanal_202609.csv
+   foco_calor <- focos_pantanal_202610.csv
+      gravadas=9786  descartadas=0  duplicados_removidos=0
+
+-- pantanal_hidrografia.gpkg: hidrografia em arquivo proprio (limite de 100 MB do GitHub) --
+   hidrografia <- hydrography_biome_pantanal_v20260717.shp
+      registros=35061  tipo=Polygon  encoding=utf-8
+      SRC: SEM codigo EPSG no .prj -> 4674 ATRIBUIDO
+      colunas renomeadas: fid -> fid_origem (nome reservado pelo GeoPackage)
+      gravadas=35061  descartadas=0
+
+-- Resumo --
+   estado                       2 feicoes (0 descartadas)
+   municipio                   22 feicoes (0 descartadas)
+   limite_bioma                 1 feicoes (0 descartadas)
+   unidade_conservacao         19 feicoes (0 descartadas)
+   terra_indigena               8 feicoes (0 descartadas)
+   desmatamento_anual       37152 feicoes (3 descartadas)
+   foco_calor                9786 feicoes (0 descartadas)
+   hidrografia              35061 feicoes (0 descartadas)
+   TOTAL                    82051 feicoes
+
+   pantanal.gpkg                      47.7 MB
+   pantanal_hidrografia.gpkg          49.0 MB
+== Preparo concluido ==

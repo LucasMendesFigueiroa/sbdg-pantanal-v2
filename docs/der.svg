@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1194" height="771" viewBox="0 0 1194 771" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="seta" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#7a8fa3"/></marker></defs>
+<text x="28" y="20" font-size="15" font-weight="600" fill="#1a2633">Supressao de vegetacao nativa e focos de calor no bioma Pantanal &#8212; DER</text>
+<path d="M260,290.5 C260.0,290.5 260.0,77.5 260,77.5" fill="none" stroke="#7a8fa3" stroke-width="1.3" marker-end="url(#seta)" opacity="0.85"/>
+<text x="260.0" y="181.0" font-size="9" fill="#5a6b7c" text-anchor="middle">1:N</text>
+<path d="M260,503.5 C260.0,503.5 260.0,256.5 260,256.5" fill="none" stroke="#7a8fa3" stroke-width="1.3" marker-end="url(#seta)" opacity="0.85"/>
+<text x="260.0" y="377.0" font-size="9" fill="#5a6b7c" text-anchor="middle">1:N</text>
+<path d="M260,486.5 C295.0,486.5 295.0,77.5 330,77.5" fill="none" stroke="#7a8fa3" stroke-width="1.3" marker-end="url(#seta)" opacity="0.85"/>
+<text x="295.0" y="279.0" font-size="9" fill="#5a6b7c" text-anchor="middle">1:N</text>
+<path d="M632,111.5 C597.0,111.5 597.0,222.5 562,222.5" fill="none" stroke="#7a8fa3" stroke-width="1.3" marker-end="url(#seta)" opacity="0.85"/>
+<text x="597.0" y="164.0" font-size="9" fill="#5a6b7c" text-anchor="middle">1:N</text>
+<path d="M632,298.5 C597.0,298.5 597.0,77.5 562,77.5" fill="none" stroke="#7a8fa3" stroke-width="1.3" marker-end="url(#seta)" opacity="0.85"/>
+<text x="597.0" y="185.0" font-size="9" fill="#5a6b7c" text-anchor="middle">1:N</text>
+<path d="M632,477.5 C597.0,477.5 597.0,222.5 562,222.5" fill="none" stroke="#7a8fa3" stroke-width="1.3" marker-end="url(#seta)" opacity="0.85"/>
+<text x="597.0" y="347.0" font-size="9" fill="#5a6b7c" text-anchor="middle">1:N</text>
+<rect x="28" y="28" width="232" height="133" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M28,34 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#2d5f7c"/>
+<text x="38" y="44" font-size="12" font-weight="700" fill="white">estado</text>
+<text x="38" y="58" font-size="9.5" fill="#dbe7ef">MultiPolygon · 2</text>
+<rect x="29" y="66" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="78" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">sigla</text>
+<text x="250" y="78" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="38" y="95" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">nome</text>
+<rect x="29" y="100" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="112" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">geocodigo</text>
+<text x="250" y="112" font-size="9" font-weight="700" fill="#7a5c1f" text-anchor="end">UK</text>
+<text x="38" y="129" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">area_km2</text>
+<rect x="29" y="134" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="146" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="250" y="146" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<rect x="28" y="207" width="232" height="150" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M28,213 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#2d5f7c"/>
+<text x="38" y="223" font-size="12" font-weight="700" fill="white">municipio</text>
+<text x="38" y="237" font-size="9.5" fill="#dbe7ef">MultiPolygon · 22</text>
+<rect x="29" y="245" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="257" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geocodigo</text>
+<text x="250" y="257" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="38" y="274" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">nome</text>
+<rect x="29" y="279" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="291" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">sigla_uf</text>
+<text x="250" y="291" font-size="9" font-weight="700" fill="#2d5f7c" text-anchor="end">FK</text>
+<text x="38" y="308" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">area_km2</text>
+<rect x="29" y="313" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="325" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">ano_referencia</text>
+<text x="38" y="342" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="250" y="342" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<rect x="28" y="403" width="232" height="235" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M28,409 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#1f7a5a"/>
+<text x="38" y="419" font-size="12" font-weight="700" fill="white">foco_calor</text>
+<text x="38" y="433" font-size="9.5" fill="#dbe7ef">Point · 8.330</text>
+<rect x="29" y="441" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="453" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">id_foco</text>
+<text x="250" y="453" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="38" y="470" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">data_hora_gmt</text>
+<rect x="29" y="475" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="487" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">satelite</text>
+<text x="250" y="487" font-size="9" font-weight="700" fill="#2d5f7c" text-anchor="end">FK</text>
+<text x="38" y="504" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">cod_municipio</text>
+<text x="250" y="504" font-size="9" font-weight="700" fill="#2d5f7c" text-anchor="end">FK</text>
+<rect x="29" y="509" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="521" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">cod_municipio_src</text>
+<text x="38" y="538" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">bioma</text>
+<rect x="29" y="543" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="555" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">dias_sem_chuva</text>
+<text x="38" y="572" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">precipitacao_mm</text>
+<rect x="29" y="577" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="589" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">risco_fogo</text>
+<text x="38" y="606" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">frp</text>
+<rect x="29" y="611" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="38" y="623" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="250" y="623" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<rect x="330" y="28" width="232" height="99" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M330,34 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#6b5b95"/>
+<text x="340" y="44" font-size="12" font-weight="700" fill="white">satelite</text>
+<text x="340" y="58" font-size="9.5" fill="#dbe7ef">dominio · 20</text>
+<rect x="331" y="66" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="340" y="78" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">codigo</text>
+<text x="552" y="78" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="340" y="95" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">nome</text>
+<rect x="331" y="100" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="340" y="112" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">programa</text>
+<rect x="330" y="173" width="232" height="82" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M330,179 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#6b5b95"/>
+<text x="340" y="189" font-size="12" font-weight="700" fill="white">classe_ocupacao</text>
+<text x="340" y="203" font-size="9.5" fill="#dbe7ef">dominio · 2</text>
+<rect x="331" y="211" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="340" y="223" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">codigo</text>
+<text x="552" y="223" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="340" y="240" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">descricao</text>
+<rect x="330" y="301" width="232" height="133" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M330,307 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#2d5f7c"/>
+<text x="340" y="317" font-size="12" font-weight="700" fill="white">limite_bioma</text>
+<text x="340" y="331" font-size="9.5" fill="#dbe7ef">MultiPolygon · 1</text>
+<rect x="331" y="339" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="340" y="351" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">id</text>
+<text x="552" y="351" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="340" y="368" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">bioma</text>
+<rect x="331" y="373" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="340" y="385" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">cd_bioma</text>
+<text x="340" y="402" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">area_km2</text>
+<rect x="331" y="407" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="340" y="419" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="552" y="419" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<rect x="632" y="28" width="232" height="320" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M632,34 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#2d5f7c"/>
+<text x="642" y="44" font-size="12" font-weight="700" fill="white">desmatamento_anual</text>
+<text x="642" y="58" font-size="9.5" fill="#dbe7ef">MultiPolygon · 37.152</text>
+<rect x="633" y="66" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="78" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">id</text>
+<text x="854" y="78" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="642" y="95" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">uuid</text>
+<text x="854" y="95" font-size="9" font-weight="700" fill="#7a5c1f" text-anchor="end">UK</text>
+<rect x="633" y="100" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="112" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">classe_principal</text>
+<text x="854" y="112" font-size="9" font-weight="700" fill="#2d5f7c" text-anchor="end">FK</text>
+<text x="642" y="129" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">classe</text>
+<rect x="633" y="134" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="146" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">ano</text>
+<text x="642" y="163" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">data_imagem</text>
+<rect x="633" y="168" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="180" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">dia_juliano</text>
+<text x="642" y="197" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">area_km2</text>
+<rect x="633" y="202" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="214" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">sigla_uf</text>
+<text x="642" y="231" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">orbita_ponto</text>
+<rect x="633" y="236" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="248" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">cena</text>
+<text x="642" y="265" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">nuvem</text>
+<rect x="633" y="270" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="282" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">origem</text>
+<text x="642" y="299" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">satelite</text>
+<text x="854" y="299" font-size="9" font-weight="700" fill="#2d5f7c" text-anchor="end">FK</text>
+<rect x="633" y="304" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="316" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">sensor</text>
+<text x="642" y="333" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="854" y="333" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<rect x="632" y="394" width="232" height="303" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M632,400 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#2d5f7c"/>
+<text x="642" y="410" font-size="12" font-weight="700" fill="white">hidrografia</text>
+<text x="642" y="424" font-size="9.5" fill="#dbe7ef">MultiPolygon · 35.061</text>
+<rect x="633" y="432" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="444" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">id</text>
+<text x="854" y="444" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="642" y="461" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">uuid</text>
+<text x="854" y="461" font-size="9" font-weight="700" fill="#7a5c1f" text-anchor="end">UK</text>
+<rect x="633" y="466" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="478" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">classe_principal</text>
+<text x="854" y="478" font-size="9" font-weight="700" fill="#2d5f7c" text-anchor="end">FK</text>
+<text x="642" y="495" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">classe</text>
+<rect x="633" y="500" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="512" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">ano</text>
+<text x="642" y="529" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">data_imagem</text>
+<rect x="633" y="534" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="546" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">dia_juliano</text>
+<text x="642" y="563" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">area_km2</text>
+<rect x="633" y="568" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="580" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">sigla_uf</text>
+<text x="642" y="597" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">orbita_ponto</text>
+<rect x="633" y="602" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="614" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">cena</text>
+<text x="642" y="631" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">origem</text>
+<rect x="633" y="636" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="648" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">satelite</text>
+<text x="642" y="665" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">sensor</text>
+<rect x="633" y="670" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="642" y="682" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="854" y="682" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<rect x="934" y="28" width="232" height="167" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M934,34 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#2d5f7c"/>
+<text x="944" y="44" font-size="12" font-weight="700" fill="white">unidade_conservacao</text>
+<text x="944" y="58" font-size="9.5" fill="#dbe7ef">MultiPolygon · 19</text>
+<rect x="935" y="66" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="944" y="78" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">id</text>
+<text x="1156" y="78" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="944" y="95" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">nome</text>
+<rect x="935" y="100" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="944" y="112" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">categoria</text>
+<text x="944" y="129" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">grupo</text>
+<rect x="935" y="134" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="944" y="146" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">esfera</text>
+<text x="944" y="163" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">ano_criacao</text>
+<rect x="935" y="168" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="944" y="180" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="1156" y="180" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<rect x="934" y="241" width="232" height="150" rx="6" fill="#f7f9fb" stroke="#9fb3c8" stroke-width="1.2"/>
+<path d="M934,247 a6,6 0 0 1 6,-6 h220 a6,6 0 0 1 6,6 v32 h-232 z" fill="#2d5f7c"/>
+<text x="944" y="257" font-size="12" font-weight="700" fill="white">terra_indigena</text>
+<text x="944" y="271" font-size="9.5" fill="#dbe7ef">MultiPolygon · 8</text>
+<rect x="935" y="279" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="944" y="291" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">id</text>
+<text x="1156" y="291" font-size="9" font-weight="700" fill="#b8860b" text-anchor="end">PK</text>
+<text x="944" y="308" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">codigo_terra</text>
+<text x="1156" y="308" font-size="9" font-weight="700" fill="#7a5c1f" text-anchor="end">UK</text>
+<rect x="935" y="313" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="944" y="325" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">nome_terra</text>
+<text x="944" y="342" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">etnia</text>
+<rect x="935" y="347" width="230" height="17" fill="#ffffff" opacity="0.5"/>
+<text x="944" y="359" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="400">fase</text>
+<text x="944" y="376" font-size="10.5" font-family="Consolas, monospace" fill="#1a2633" font-weight="700">geom</text>
+<text x="1156" y="376" font-size="9" font-weight="700" fill="#1f7a5a" text-anchor="end">geom</text>
+<text x="28" y="761" font-size="9.5" fill="#b8860b" font-weight="600">PK chave primaria</text>
+<text x="145.2" y="761" font-size="9.5" fill="#2d5f7c" font-weight="600">FK chave estrangeira</text>
+<text x="279.2" y="761" font-size="9.5" fill="#7a5c1f" font-weight="600">UK unica</text>
+<text x="346.0" y="761" font-size="9.5" fill="#1f7a5a" font-weight="600">geom geometria</text>
+<text x="1166" y="761" font-size="9.5" fill="#5a6b7c" text-anchor="end">Todas as geometrias em EPSG:4674 (SIRGAS 2000) &#183; 80.595 feicoes</text>
+</svg>

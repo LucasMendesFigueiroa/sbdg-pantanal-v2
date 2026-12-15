@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBDG Pantanal — supressão de vegetação e focos de calor</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.draw.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+
+<header class="topo">
+  <div class="titulo">
+    <h1>Pantanal — supressão de vegetação nativa e focos de calor</h1>
+    <p class="subtitulo">
+      Sistema de Banco de Dados Geográfico · CSI803 · PostgreSQL + PostGIS
+    </p>
+  </div>
+  <div id="resumo" class="resumo"></div>
+</header>
+
+<div class="corpo">
+
+  <aside class="painel" id="painel">
+    <nav class="abas" role="tablist">
+      <button class="aba ativa" data-aba="camadas" role="tab">Camadas</button>
+      <button class="aba" data-aba="consultas" role="tab">Consultas</button>
+      <button class="aba" data-aba="recorte" role="tab">Recorte</button>
+      <button class="aba" data-aba="registro" role="tab">Registro</button>
+      <button class="aba" data-aba="graficos" role="tab">Gráficos</button>
+    </nav>
+
+    <!-- ----------------------------------------------------------------- -->
+    <section class="secao ativa" id="secao-camadas" role="tabpanel">
+      <h2>Camadas do mapa</h2>
+      <div id="lista-camadas" class="lista-camadas"></div>
+      <p class="nota-camadas">
+        Estados e municípios vêm <strong>recortados pelo limite do bioma</strong>
+        — é assim que o INPE publica essas camadas. Por isso suas formas não
+        coincidem com as de um mapa comum: Bodoquena aparece com 32&nbsp;km²
+        dos seus ~2.500, porque só essa parte está no Pantanal. As áreas
+        mostradas são sempre <em>área dentro do bioma</em>.
+      </p>
+
+      <h2>Filtros</h2>
+      <div class="filtros">
+        <label>Ano da supressão
+          <select id="f-ano"><option value="">todos</option></select>
+        </label>
+        <label>UF
+          <select id="f-uf"><option value="">todas</option></select>
+        </label>
+        <label>Município
+          <select id="f-municipio"><option value="">todos</option></select>
+        </label>
+        <label>Focos de
+          <input type="date" id="f-data-de">
+        </label>
+        <label>Focos até
+          <input type="date" id="f-data-ate">
+        </label>
+        <label>Satélite
+          <select id="f-satelite"><option value="">todos</option></select>
+        </label>
+        <label>Risco de fogo mínimo
+          <input type="number" id="f-risco" min="0" max="1" step="0.05" placeholder="0 a 1">
+        </label>
+        <div class="acoes">
+          <button id="btn-aplicar" class="primario">Aplicar filtros</button>
+          <button id="btn-limpar">Limpar</button>
+        </div>
+      </div>
+      <div id="aviso-camadas" class="aviso"></div>
+    </section>
+
+    <!-- ----------------------------------------------------------------- -->
+    <section class="secao" id="secao-consultas" role="tabpanel">
+      <h2>Consultas espaciais</h2>
+      <p class="nota">
+        As sete consultas da disciplina. O resultado aparece na tabela e as
+        feições envolvidas são realçadas no mapa.
+      </p>
+      <div id="lista-consultas" class="lista-consultas"></div>
+      <label class="linha-opcao">
+        <input type="checkbox" id="c-direto">
+        Executar a consulta espacial ao vivo, sem a visão materializada
+        <span class="dica" title="A visão materializada guarda o recorte por ST_Intersection já calculado. A consulta direta devolve o mesmo resultado, mas pode levar minutos.">?</span>
+      </label>
+      <div id="resultado-consulta" class="resultado"></div>
+    </section>
+
+    <!-- ----------------------------------------------------------------- -->
+    <section class="secao" id="secao-recorte" role="tabpanel">
+      <h2>Consulta por recorte</h2>
+      <p class="nota">
+        Desenhe um polígono no mapa, ou escolha um ponto e um raio. O recorte
+        vai ao banco como geometria e o PostGIS responde o que há dentro.
+      </p>
+      <div class="acoes">
+        <button id="btn-desenhar" class="primario">Desenhar polígono</button>
+        <button id="btn-raio">Ponto e raio</button>
+        <button id="btn-limpar-recorte">Limpar</button>
+      </div>
+      <label>Raio (metros)
+        <input type="number" id="r-raio" value="25000" min="100" max="200000" step="500">
+      </label>
+      <p class="nota pequena">
+        O raio é medido em <strong>metros</strong>, convertendo para
+        <code>geography</code>. Medir raio em graus sobre dado geográfico dá
+        errado: um grau de longitude encolhe conforme a latitude.
+      </p>
+      <div id="resultado-recorte" class="resultado"></div>
+    </section>
+
+    <!-- ----------------------------------------------------------------- -->
+    <section class="secao" id="secao-registro" role="tabpanel">
+      <h2>Registrar dados no mapa</h2>
+
+      <div class="seletor-modo" role="group" aria-label="Tipo de geometria">
+        <button type="button" class="modo-btn ativo" data-modo-registro="ponto">Ponto (Foco)</button>
+        <button type="button" class="modo-btn" data-modo-registro="area">Área (Polígono)</button>
+      </div>
+
+      <!-- Modo Ponto: Foco de calor -->
+      <div id="form-ponto" class="formulario">
+        <p class="nota">
+          Clique no mapa para escolher a posição e preencha os campos. O banco
+          verifica, por <em>trigger</em> (<code>trg_foco_rt</code>), se o ponto
+          cai dentro de um município do bioma — clicar fora faz o registro ser recusado.
+        </p>
+        <div class="coordenada">
+          <span>Posição:</span> <strong id="r-posicao">clique no mapa</strong>
+        </div>
+        <label>Data e hora (GMT)
+          <input type="datetime-local" id="n-data">
+        </label>
+        <label>Satélite
+          <select id="n-satelite"></select>
+        </label>
+        <label>Risco de fogo (0 a 1)
+          <input type="number" id="n-risco" min="0" max="1" step="0.01">
+        </label>
+        <label>FRP (MW)
+          <input type="number" id="n-frp" min="0" step="0.1">
+        </label>
+        <label>Dias sem chuva
+          <input type="number" id="n-dias" min="0" step="1">
+        </label>
+        <label>Precipitação (mm)
+          <input type="number" id="n-precip" min="0" step="0.1">
+        </label>
+        <label class="linha-opcao">
+          Declarar outro município (demonstração)
+          <select id="n-municipio-forcado"><option value="">derivar do mapa</option></select>
+        </label>
+        <div class="acoes">
+          <button type="button" id="btn-gravar" class="primario" disabled>Gravar foco</button>
+          <button type="button" id="btn-meus">Ver os meus registros</button>
+        </div>
+      </div>
+
+      <!-- Modo Área: Polígonos nas 4 camadas temáticas -->
+      <div id="form-area" class="formulario oculto">
+        <p class="nota">
+          Escolha a camada, desenhe um polígono no mapa e preencha os atributos.
+          O PostGIS calcula a área em km², valida a geometria (<code>ST_IsValid</code>)
+          e o <em>trigger</em> espacial exige interseção com o limite do bioma Pantanal.
+        </p>
+
+        <label>Camada de destino
+          <select id="a-camada">
+            <option value="desmatamento_anual">Supressão de vegetação (PRODES)</option>
+            <option value="unidade_conservacao">Unidade de conservação</option>
+            <option value="terra_indigena">Terra indígena</option>
+            <option value="hidrografia">Corpo d'água (Hidrografia)</option>
+          </select>
+        </label>
+
+        <div class="coordenada">
+          <span>Geometria:</span> <strong id="a-status-geom">nenhum polígono desenhado</strong>
+        </div>
+
+        <div class="acoes">
+          <button type="button" id="btn-desenhar-area" class="primario">Desenhar área no mapa</button>
+          <button type="button" id="btn-limpar-area">Limpar desenho</button>
+        </div>
+
+        <!-- Campos: Supressão de vegetação -->
+        <div id="campos-desmatamento_anual" class="campos-camada">
+          <label>Ano (2001–2026)
+            <input type="number" id="a-desm-ano" min="2001" max="2026" step="1" value="2025">
+          </label>
+          <label>Satélite (PRODES)
+            <select id="a-desm-satelite"></select>
+          </label>
+          <label>Sensor (opcional)
+            <input type="text" id="a-desm-sensor" list="dl-sensores" placeholder="ex.: MSI, OLI">
+          </label>
+          <label>Data da imagem (opcional)
+            <input type="date" id="a-desm-data">
+          </label>
+        </div>
+
+        <!-- Campos: Unidade de conservação -->
+        <div id="campos-unidade_conservacao" class="campos-camada oculto">
+          <label>Nome da unidade *
+            <input type="text" id="a-uc-nome" maxlength="150" placeholder="ex.: Parque Estadual ...">
+          </label>
+          <label>Categoria
+            <input type="text" id="a-uc-categoria" list="dl-uc-categorias" maxlength="80" placeholder="ex.: Parque, RPPN, APA">
+          </label>
+          <label>Grupo
+            <select id="a-uc-grupo">
+              <option value="">não informado</option>
+              <option value="PI">PI — Proteção Integral</option>
+              <option value="US">US — Uso Sustentável</option>
+            </select>
+          </label>
+          <label>Esfera
+            <select id="a-uc-esfera">
+              <option value="">não informada</option>
+              <option value="federal">federal</option>
+              <option value="estadual">estadual</option>
+              <option value="municipal">municipal</option>
+            </select>
+          </label>
+          <label>Ano de criação (opcional)
+            <input type="number" id="a-uc-ano" min="1900" max="2030" step="1" placeholder="ex.: 2026">
+          </label>
+        </div>
+
+        <!-- Campos: Terra indígena -->
+        <div id="campos-terra_indigena" class="campos-camada oculto">
+          <label>Nome da terra indígena *
+            <input type="text" id="a-ti-nome" maxlength="150" placeholder="ex.: TI Pantanal ...">
+          </label>
+          <label>Etnia
+            <input type="text" id="a-ti-etnia" maxlength="150" placeholder="ex.: Guató, Terena, Kadiwéu">
+          </label>
+          <label>Fase
+            <input type="text" id="a-ti-fase" list="dl-ti-fases" maxlength="60" placeholder="ex.: Declarada, Homologada">
+          </label>
+          <label>Código da terra (opcional)
+            <input type="number" id="a-ti-codigo" min="1" step="1" placeholder="automático se vazio">
+          </label>
+        </div>
+
+        <!-- Campos: Hidrografia -->
+        <div id="campos-hidrografia" class="campos-camada oculto">
+          <label>Ano (opcional)
+            <input type="number" id="a-hidro-ano" min="2000" max="2030" step="1" placeholder="ex.: 2025">
+          </label>
+          <label>Satélite (opcional)
+            <select id="a-hidro-satelite"></select>
+          </label>
+          <label>Sensor (opcional)
+            <input type="text" id="a-hidro-sensor" list="dl-sensores" placeholder="ex.: MSI, OLI">
+          </label>
+          <label>Data da imagem (opcional)
+            <input type="date" id="a-hidro-data">
+          </label>
+        </div>
+
+        <datalist id="dl-sensores"></datalist>
+        <datalist id="dl-uc-categorias"></datalist>
+        <datalist id="dl-ti-fases"></datalist>
+
+        <div class="acoes">
+          <button type="button" id="btn-gravar-area" class="primario" disabled>Gravar área</button>
+          <button type="button" id="btn-meus-area">Ver os meus registros</button>
+        </div>
+      </div>
+
+      <div id="resultado-registro" class="resultado"></div>
+    </section>
+
+    <!-- ----------------------------------------------------------------- -->
+    <section class="secao" id="secao-graficos" role="tabpanel">
+      <h2>Gráficos</h2>
+      <div class="grafico-bloco">
+        <h3>Área suprimida por ano</h3>
+        <div class="grafico-caixa" style="height:190px"><canvas id="g-serie"></canvas></div>
+        <p class="nota pequena" id="nota-serie"></p>
+      </div>
+      <div class="grafico-bloco">
+        <h3>Municípios por área suprimida</h3>
+        <div class="grafico-caixa" style="height:230px"><canvas id="g-ranking"></canvas></div>
+      </div>
+      <div class="grafico-bloco">
+        <h3>Focos por satélite</h3>
+        <div class="grafico-caixa" style="height:230px"><canvas id="g-satelite"></canvas></div>
+        <p class="nota pequena" id="nota-satelite"></p>
+      </div>
+      <div class="grafico-bloco">
+        <h3>Focos por mês</h3>
+        <div class="grafico-caixa" style="height:170px"><canvas id="g-mes"></canvas></div>
+        <p class="nota pequena" id="nota-mes"></p>
+      </div>
+      <div class="grafico-bloco">
+        <h3>Distribuição do risco de fogo</h3>
+        <div class="grafico-caixa" style="height:170px"><canvas id="g-risco"></canvas></div>
+        <p class="nota pequena" id="nota-risco"></p>
+      </div>
+    </section>
+  </aside>
+
+  <main class="mapa-area">
+    <div id="mapa"></div>
+    <div id="carregando" class="carregando oculto">consultando o banco…</div>
+    <div id="legenda" class="legenda"></div>
+  </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/leaflet.draw.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+<script src="{{ url_for('static', filename='js/painel.js') }}"></script>
+</body>
+</html>

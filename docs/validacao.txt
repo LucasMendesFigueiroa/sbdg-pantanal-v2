@@ -1,0 +1,125 @@
+== 1. Versoes (para o README) ==
+                               postgresql                                
+-------------------------------------------------------------------------
+ PostgreSQL 19.0 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit
+(1 linha)
+
+                                                                                                                                                                                                            postgis                                                                                                                                                                                                            
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ POSTGIS="3.7.0 3.7.0" [EXTENSION] PGSQL="190" GEOS="3.15.1-CAPI-1.21.2" PROJ="9.8.1 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=C:\WINDOWS\ServiceProfiles\NetworkService\AppData\Local/proj DATABASE_PATH=C:\Program Files\PostgreSQL\19\share\contrib\postgis-3.7\proj\proj.db" (compiled against PROJ 9.8.1) LIBXML="2.12.5" LIBJSON="0.16" LIBPROTOBUF="1.2.1" WAGYU="0.5.0 (Internal)"
+(1 linha)
+
+
+== 2. Tabelas espaciais, tipo geometrico e SRID ==
+   Esperado: >= 3 tabelas espaciais, >= 2 tipos distintos, SRID 4674 em todas.
+       tabela        | tipo_geometrico | srid 
+---------------------+-----------------+------
+ desmatamento_anual  | MULTIPOLYGON    | 4674
+ estado              | MULTIPOLYGON    | 4674
+ foco_calor          | POINT           | 4674
+ hidrografia         | MULTIPOLYGON    | 4674
+ limite_bioma        | MULTIPOLYGON    | 4674
+ municipio           | MULTIPOLYGON    | 4674
+ terra_indigena      | MULTIPOLYGON    | 4674
+ unidade_conservacao | MULTIPOLYGON    | 4674
+(8 linhas)
+
+ tabelas_espaciais | tipos_geometricos_distintos | srids_distintos 
+-------------------+-----------------------------+-----------------
+                 8 |                           2 |               1
+(1 linha)
+
+
+== 3. Volume por tabela e total (minimo exigido: 500 feicoes) ==
+       tabela        | count 
+---------------------+-------
+ desmatamento_anual  | 37152
+ hidrografia         | 35061
+ foco_calor          |  8330
+ municipio           |    22
+ unidade_conservacao |    19
+ terra_indigena      |     8
+ estado              |     2
+ limite_bioma        |     1
+(8 linhas)
+
+ total_feicoes 
+---------------
+         80595
+(1 linha)
+
+
+== 4. Validade das geometrias ==
+   Esperado: invalidas = 0, vazias = 0, nulas = 0, srids = 1 em TODAS.
+       tabela        | registros | nulas | invalidas | vazias | srids 
+---------------------+-----------+-------+-----------+--------+-------
+ desmatamento_anual  |     37152 |     0 |         0 |      0 |     1
+ estado              |         2 |     0 |         0 |      0 |     1
+ foco_calor          |      8330 |     0 |         0 |      0 |     1
+ hidrografia         |     35061 |     0 |         0 |      0 |     1
+ limite_bioma        |         1 |     0 |         0 |      0 |     1
+ municipio           |        22 |     0 |         0 |      0 |     1
+ terra_indigena      |         8 |     0 |         0 |      0 |     1
+ unidade_conservacao |        19 |     0 |         0 |      0 |     1
+(8 linhas)
+
+
+== 5. Integridade referencial (deve retornar 0 linhas) ==
+ fk | orfaos 
+----+--------
+(0 linha)
+
+
+== 6. Nomes fora do padrao snake_case (deve retornar 0 linhas) ==
+ table_name | column_name 
+------------+-------------
+(0 linha)
+
+ table_name 
+------------
+(0 linha)
+
+
+== 7. Codificacao do servidor (esperado: UTF8) ==
+ server_encoding 
+-----------------
+ UTF8
+(1 linha)
+
+
+== 8. Indices espaciais GiST (um por tabela espacial) ==
+       tabela        |           indice            
+---------------------+-----------------------------
+ desmatamento_anual  | ix_desmatamento_geom
+ desmatamento_anual  | ix_desmatamento_geog
+ estado              | ix_estado_geom
+ foco_calor          | ix_foco_calor_geog
+ foco_calor          | ix_foco_calor_geom
+ hidrografia         | ix_hidrografia_geom
+ hidrografia         | ix_hidrografia_geog
+ limite_bioma        | ix_limite_bioma_geom
+ municipio           | ix_municipio_geom
+ terra_indigena      | ix_terra_indigena_geom
+ unidade_conservacao | ix_unidade_conservacao_geom
+(11 linhas)
+
+
+== 9. Cobertura temporal efetiva ==
+ primeiro_ano | ultimo_ano | anos 
+--------------+------------+------
+         2001 |       2025 |   23
+(1 linha)
+
+    primeiro_foco    |     ultimo_foco     
+---------------------+---------------------
+ 2026-08-01 00:56:00 | 2026-10-31 04:19:00
+(1 linha)
+
+
+== 10. Divergencia entre municipio derivado e o declarado na origem ==
+    (documentar o numero em DICIONARIO.md, secao B.5)
+ focos_com_municipio_divergente | total_focos 
+--------------------------------+-------------
+                             34 |        8330
+(1 linha)
+

@@ -1,0 +1,36 @@
+# Dados brutos do Programa Queimadas antes da filtragem (ate 144 MB por mes,
+# acima do limite de 100 MB por arquivo do GitHub). O script de coleta os
+# reproduz; apenas o subconjunto do Pantanal e versionado.
+dados/brutos/queimadas/focos_mensal_br_*.csv
+
+# Shapefiles descompactados: os .zip originais ficam versionados, os extraidos nao.
+dados/brutos/terrabrasilis/*/
+dados/brutos/terrabrasilis/*.shp
+dados/brutos/terrabrasilis/*.shx
+dados/brutos/terrabrasilis/*.dbf
+dados/brutos/terrabrasilis/*.prj
+dados/brutos/terrabrasilis/*.cpg
+
+# Temporarios
+*.tmp
+*.log
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+
+# Aplicacao web: ambiente virtual e segredos de conexao.
+.venv/
+venv/
+.env
+
+# Subprodutos da compilacao LaTeX
+docs/apresentacao/*.aux
+docs/apresentacao/*.log
+docs/apresentacao/*.nav
+docs/apresentacao/*.out
+docs/apresentacao/*.snm
+docs/apresentacao/*.toc
+docs/apresentacao/*.vrb
+docs/apresentacao/*.synctex.gz

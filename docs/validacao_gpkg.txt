@@ -1,0 +1,86 @@
+Validacao dos GeoPackages gerados sem GDAL
+============================================================
+
+== pantanal.gpkg ==
+   tamanho: 47.7 MB   (< 100 MB, ok)
+   application_id: 'GPKG' ok
+   user_version: 10300
+   tabelas obrigatorias da especificacao: ok
+   gpkg_spatial_ref_sys contem EPSG:4674: ok
+
+   desmatamento_anual  (MULTIPOLYGON, 37152 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -59.1408, -22.1608 .. -54.7956, -15.6749
+      indice R-Tree: 37152 entradas, ok
+
+   estado  (MULTIPOLYGON, 2 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -59.1408, -22.1615 .. -54.7939, -15.6468
+      indice R-Tree: 2 entradas, ok
+
+   foco_calor  (POINT, 9786 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -59.1233, -22.0850 .. -54.9525, -15.6363
+      indice R-Tree: 9786 entradas, ok
+
+   limite_bioma  (MULTIPOLYGON, 1 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -59.1408, -22.1615 .. -54.7939, -15.6468
+      indice R-Tree: 1 entradas, ok
+
+   municipio  (MULTIPOLYGON, 22 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -59.1408, -22.1615 .. -54.7939, -15.6468
+      indice R-Tree: 22 entradas, ok
+
+   terra_indigena  (MULTIPOLYGON, 8 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -57.8476, -20.9887 .. -54.9830, -16.5103
+      indice R-Tree: 8 entradas, ok
+
+   unidade_conservacao  (MULTIPOLYGON, 19 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -58.0418, -20.2008 .. -54.8172, -16.8061
+      indice R-Tree: 19 entradas, ok
+
+
+== pantanal_hidrografia.gpkg ==
+   tamanho: 49.0 MB   (< 100 MB, ok)
+   application_id: 'GPKG' ok
+   user_version: 10300
+   tabelas obrigatorias da especificacao: ok
+   gpkg_spatial_ref_sys contem EPSG:4674: ok
+
+   hidrografia  (MULTIPOLYGON, 35061 feicoes)
+      sem geometrias nulas, vazias, abertas, degeneradas ou mal orientadas
+      tipo, srs_id e envelope conferem em todas as feicoes
+      extensao: -59.1242, -22.1594 .. -54.8177, -15.6469
+      indice R-Tree: 35061 entradas, ok
+
+
+== Contagens x referencia do WFS do INPE ==
+   desmatamento_anual       37152  == 37152 ok
+   estado                       2  == 2 ok
+   foco_calor                9786  (sem referencia fixa)
+   hidrografia              35061  == 35061 ok
+   limite_bioma                 1  == 1 ok
+   municipio                   22  == 22 ok
+   terra_indigena               8  == 8 ok
+   unidade_conservacao         19  == 19 ok
+
+   TOTAL 82051 feicoes (minimo exigido pelo enunciado: 500)
+
+============================================================
+RESULTADO: nenhuma falha. Os GeoPackages estao estruturalmente integros.
+
+Ressalva: este validador cobre a ESTRUTURA (WKB, cabecalhos, aneis,
+orientacao, envelopes, contagens). Ele NAO detecta auto-intersecoes
+nem outros problemas topologicos - isso fica por conta do ST_MakeValid
+em sql/carga.sql e do CHECK (ST_IsValid(geom)) do esquema.

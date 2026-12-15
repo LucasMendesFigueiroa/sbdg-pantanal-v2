@@ -1,0 +1,64 @@
+LICENCIAMENTO DESTE REPOSITORIO
+===============================
+
+Este repositorio combina dois tipos de conteudo, com licencas distintas.
+
+
+1. DADOS  ->  CC BY-SA 4.0
+--------------------------
+
+Os dados geograficos em dados/ e os arquivos derivados deles sao originarios do
+Instituto Nacional de Pesquisas Espaciais (INPE) e estao licenciados sob a
+
+    Creative Commons Atribuicao-CompartilhaIgual 4.0 Internacional
+    (CC BY-SA 4.0)
+    https://creativecommons.org/licenses/by-sa/4.0/deed.pt-BR
+
+conforme declarado pelo INPE em
+https://terrabrasilis.dpi.inpe.br/citacoes-e-licenca-de-uso/
+
+Essa licenca EXIGE que qualquer redistribuicao, com ou sem modificacoes, seja
+feita sob a MESMA licenca (clausula CompartilhaIgual) e com atribuicao a fonte.
+Por esse motivo os dados deste repositorio nao podem ser relicenciados sob MIT,
+CC0 ou qualquer licenca incompativel.
+
+Atribuicao obrigatoria:
+
+    Fonte dos dados: INPE - Instituto Nacional de Pesquisas Espaciais.
+    PRODES / Programa de Monitoramento dos Biomas Brasileiros (BiomasBR) e
+    Programa Queimadas. Disponivel em: https://terrabrasilis.dpi.inpe.br/
+
+Citacao da plataforma, requerida pelo INPE:
+
+    ASSIS, L. F. F. G.; FERREIRA, K. R.; VINHAS, L.; MAURANO, L.; ALMEIDA, C.;
+    CARVALHO, A.; RODRIGUES, J.; MACIEL, A.; CAMARGO, C. TerraBrasilis: A
+    Spatial Data Analytics Infrastructure for Large-Scale Thematic Mapping.
+    ISPRS International Journal of Geo-Information, v. 8, n. 11, p. 513, 2019.
+    DOI: 10.3390/ijgi8110513
+
+
+2. CODIGO  ->  MIT
+------------------
+
+Os scripts em scripts/, os arquivos SQL em sql/ e a documentacao redigida pelo
+autor deste trabalho (README.md, DICIONARIO.md, docs/) estao sob a licenca MIT:
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

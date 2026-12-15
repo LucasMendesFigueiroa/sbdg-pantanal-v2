@@ -1,0 +1,416 @@
+% =====================================================================
+%  Projeto Pratico -- CSI803 Banco de Dados Geograficos -- UFOP/DECSI
+%  SBDG do Pantanal: supressao de vegetacao nativa e focos de calor
+%
+%  Compilar:  pdflatex apresentacao.tex   (duas vezes, pelo sumario)
+%  Sem LaTeX local: subir esta pasta inteira no Overleaf.
+%
+%  O enunciado da 10 minutos. Estes slides NAO contam a historia
+%  sozinhos: a apresentacao e uma demonstracao ao vivo, e os slides
+%  servem de moldura. Por isso ha slides marcados [AO VIVO], que sao
+%  deixas para trocar para o navegador, e um apendice de reserva com
+%  as capturas -- se a demonstracao falhar, as imagens salvam.
+% =====================================================================
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\graphicspath{{figuras/}{docs/apresentacao/figuras/}}
+
+% --- Aparencia -------------------------------------------------------
+% Metropolis seria mais bonito, mas exige pacote extra; o tema default
+% com navegacao removida compila em qualquer instalacao, e numa
+% apresentacao de 10 minutos a robustez vale mais que o enfeite.
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{footline}{%
+  \hfill\usebeamerfont{date}\color{gray!70}\scriptsize
+  \insertframenumber\,/\,\inserttotalframenumber\hspace*{2ex}\vspace*{1ex}}
+
+\definecolor{verde}{RGB}{31,122,88}
+\definecolor{vermelho}{RGB}{176,42,42}
+\definecolor{cinza}{RGB}{90,90,90}
+
+\newcommand{\aovivo}[1]{%
+  \begin{frame}[plain]
+    \vfill
+    \centering
+    {\color{verde}\Large\bfseries AO VIVO}\\[1ex]
+    {\Huge #1}
+    \vfill
+  \end{frame}}
+
+\newcommand{\cod}[1]{{\ttfamily\small #1}}
+
+% --- Capa ------------------------------------------------------------
+\title{Supressão de vegetação nativa e focos de calor no Pantanal}
+\subtitle{Um Sistema de Banco de Dados Geográfico}
+\author{Lucas Mendes Figueiroa}
+\institute{CSI803 — Banco de Dados Geográficos \\ UFOP · DECSI}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% =====================================================================
+\section{O problema}
+
+\begin{frame}{O problema}
+  O INPE publica dois fenômenos do Pantanal \textbf{separadamente}:
+
+  \begin{itemize}
+    \item \textbf{PRODES} — supressão anual da vegetação nativa
+    \item \textbf{Programa Queimadas} — focos de calor
+  \end{itemize}
+
+  \vfill
+  Lado a lado, eles não respondem perguntas simples:
+
+  \begin{itemize}
+    \item Quanta mata foi suprimida \textbf{dentro} de uma unidade de conservação?
+    \item Quantos focos caíram \textbf{dentro} de uma terra indígena?
+    \item Quanta supressão ocorreu a \textbf{menos de 1\,km} de um rio?
+  \end{itemize}
+
+  \vfill
+  \begin{center}
+    \color{verde}\bfseries
+    Nenhuma se responde com planilha: todas dependem de relação espacial.
+  \end{center}
+\end{frame}
+
+\begin{frame}{A base}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item \textbf{8 tabelas espaciais}
+        \item \textbf{80.595 feições}
+        \item 2 tipos geométricos
+        \item \textbf{EPSG:4674} (SIRGAS 2000)
+        \item Índices \textbf{GiST} em todas as geometrias
+      \end{itemize}
+      \vfill
+      {\small\color{cinza}
+       Dados do INPE sob CC BY-SA 4.0, com proveniência registrada
+       arquivo a arquivo (URL e SHA-256).}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tabular}{lr}
+        \toprule
+        \textbf{Camada} & \textbf{Feições} \\
+        \midrule
+        Supressão (PRODES) & 37.152 \\
+        Hidrografia        & 35.061 \\
+        Focos de calor     & 8.330 \\
+        Municípios         & 22 \\
+        Unid.\ conservação & 19 \\
+        Terras indígenas   & 8 \\
+        Estados            & 2 \\
+        Limite do bioma    & 1 \\
+        \midrule
+        \textbf{Total}     & \textbf{80.595} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Por que SIRGAS 2000, e não WGS 84}
+  \begin{itemize}
+    \item É o datum \textbf{oficial do Brasil} desde 2015.
+    \item É o SRC \textbf{nativo} das camadas do TerraBrasilis — adotá-lo
+          evita reprojetar 72 mil polígonos na carga.
+    \item A saída da API é convertida para \textbf{EPSG:4326}, porque o
+          GeoJSON (RFC 7946) exige WGS 84.
+  \end{itemize}
+
+  \vfill
+  \begin{center}
+    \color{verde}
+    Armazenar em 4674 e servir em 4326 é decisão de projeto,\\não descuido.
+  \end{center}
+\end{frame}
+
+% =====================================================================
+\section{Modelagem}
+
+\begin{frame}{Esquema conceitual — OMT-G}
+  \centering
+  \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{omtg}
+\end{frame}
+
+\begin{frame}{Esquema físico — DER}
+  \centering
+  \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{der}
+\end{frame}
+
+\begin{frame}{Decisões de modelagem}
+  \begin{itemize}
+    \item Arquitetura \textbf{integrada}: PostgreSQL + PostGIS,
+          não arquitetura dual.
+    \item Geometrias \textbf{tipadas por typmod}:
+          \cod{geometry(MultiPolygon, 4674)} e \cod{geometry(Point, 4674)}.
+    \item A relação supressão\,$\leftrightarrow$\,município é
+          \textbf{espacial}, não chave estrangeira: um polígono do PRODES
+          cruza divisas.
+    \item Validação pós-carga: \textbf{0} geometrias inválidas, vazias ou
+          nulas; \textbf{0} chaves órfãs; \textbf{1} único SRID.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Demonstração}
+
+\aovivo{Camadas e filtros}
+
+\begin{frame}{O que observar nas camadas}
+  \begin{itemize}
+    \item Cada camada é recortada pela \textbf{janela do mapa}
+          (\cod{\&\&} + índice GiST) e simplificada conforme o zoom.
+    \item Sem isso, 37 mil polígonos não caberiam na resposta.
+    \item \textbf{Nenhuma camada passa de 0,31\,s.}
+  \end{itemize}
+  \vfill
+  \begin{center}\color{cinza}
+    Municípios e estados vêm recortados pelo bioma — é assim que o INPE
+    publica. A interface avisa, e a coluna chama-se
+    \cod{area\_no\_bioma\_km2}.
+  \end{center}
+\end{frame}
+
+\aovivo{Consultas espaciais}
+
+\begin{frame}{As consultas e seus operadores}
+  \centering
+  \begin{tabular}{clp{5.0cm}}
+    \toprule
+    \# & \textbf{Pergunta} & \textbf{Operadores} \\
+    \midrule
+    2 & Área suprimida por município & \cod{ST\_Intersection}, \cod{ST\_Area} \\
+    3 & Focos dentro de UCs          & \cod{ST\_Within} \\
+    4 & Supressão a 1\,km de água    & \cod{ST\_DWithin} sobre \cod{geography} \\
+    5 & Supressão em terra indígena  & \cod{ST\_Intersection} \\
+    6 & Fogo sobre área suprimida    & junção espacial + temporal \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  \begin{center}\color{verde}\bfseries
+    Toda consulta espacial roda no PostGIS. O Python monta o SQL,
+    liga parâmetros e transporta — não calcula geometria.
+  \end{center}
+\end{frame}
+
+\aovivo{Recorte desenhado no mapa}
+
+\begin{frame}{Medir certo}
+  O polígono desenhado vai ao banco \textbf{como geometria}, por parâmetro
+  ligado — nunca concatenado no SQL.
+
+  \vfill
+  No modo ponto e raio:
+
+  \begin{center}
+    \color{verde}\large
+    O raio é medido em \textbf{metros}, convertendo para \cod{geography}.
+  \end{center}
+
+  \vfill
+  Medir raio em \textbf{graus} sobre dado geográfico dá errado: um grau de
+  longitude encolhe conforme a latitude. É a diferença entre medir e
+  parecer medir.
+\end{frame}
+
+% =====================================================================
+\section{Integridade espacial}
+
+\aovivo{O banco recusando dado errado}
+
+\begin{frame}{Restrições de integridade espacial}
+  São \textbf{7 gatilhos}, e cada um recusa \textbf{no banco}, não na tela:
+
+  \vfill
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Gatilho} & \textbf{O que garante} \\
+    \midrule
+    \cod{trg\_foco\_rt}          & foco dentro de município do bioma \\
+    \cod{trg\_desmatamento\_rt}  & polígono intersecta o bioma \\
+    \cod{trg\_uc\_rt}            & UC intersecta o bioma \\
+    \cod{trg\_ti\_rt}            & terra indígena intersecta o bioma \\
+    \cod{trg\_hidrografia\_rt}   & corpo d'água intersecta o bioma \\
+    \cod{trg\_municipio\_r4}     & subdivisão planar (sem sobreposição) \\
+    \cod{trg\_municipio\_r8}     & agregação espacial \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\small\color{cinza}
+   \cod{sql/teste\_restricoes.sql}: 8 testes negativos e 2 controles
+   positivos. Os controles importam — um gatilho que recusasse
+   \emph{tudo} passaria sem eles.}
+\end{frame}
+
+\begin{frame}{A mensagem é do banco, não da aplicação}
+  \begin{center}
+    \color{vermelho}\large\ttfamily
+    RT violada: o foco não está dentro\\de nenhum município do bioma
+  \end{center}
+
+  \vfill
+  \begin{itemize}
+    \item Quem recusou foi o \textbf{trigger}, não o código da aplicação.
+    \item O município \textbf{não é digitado}: o banco o deriva por
+          \cod{ST\_Within}.
+    \item Registros criados ficam marcados \cod{USUARIO}, ficam fora das
+          estatísticas, e a aplicação \textbf{não apaga} dado oficial do INPE.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Desempenho}
+
+\begin{frame}{A decisão de projeto que mais mudou o resultado}
+  A consulta 2 recorta 37.152 polígonos contra 22 municípios.
+  Não é SQL mal escrito — é o preço da operação.
+
+  \vfill
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Consulta} & \textbf{Ao vivo} & \textbf{Materializada} & \textbf{Ganho} \\
+    \midrule
+    2 — por município      & 44,39\,s & 0,005\,s & 9.413$\times$ \\
+    4 — a 1\,km de água    & 48,40\,s & 0,007\,s & 7.369$\times$ \\
+    6 — fogo sobre supressão & 41,08\,s & 0,010\,s & 4.038$\times$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  \begin{flushleft}
+    \color{verde}\bfseries
+    Resultado idêntico, conferido linha a linha.\\
+    \color{cinza}\mdseries\small
+    E a consulta espacial original continua acessível (\cod{?direto=1}),
+    porque é ela que explica o que o sistema faz.
+  \end{flushleft}
+\end{frame}
+
+\begin{frame}{Outra medição que mudou o código}
+  \cod{ST\_SimplifyPreserveTopology} dominava o tempo de resposta das
+  camadas. Medido nas 2.000 maiores feições da hidrografia:
+
+  \vfill
+  \centering
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Expressão} & \textbf{Tempo} \\
+    \midrule
+    \cod{ST\_SimplifyPreserveTopology} & 1.653\,ms \\
+    \cod{ST\_Simplify}                 & \textbf{151\,ms} \\
+    só \cod{ST\_Transform}             & 158\,ms \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  \begin{flushleft}\small
+    Preservar topologia é o certo para gravar no banco. Mas esta geometria
+    é \textbf{de desenho}: descartável, sub-pixel, e nunca volta a nenhuma
+    tabela. Trocar foi decisão consciente, não descuido.
+  \end{flushleft}
+\end{frame}
+
+% =====================================================================
+\section{Limitações}
+
+\begin{frame}{O que o sistema não esconde}
+  \begin{itemize}
+    \item A série do PRODES \textbf{não tem 2012 nem 2015}. O gráfico
+          interrompe a linha de propósito: ligar os pontos sugeriria um
+          dado que não existe.
+    \item São \textbf{12 satélites}, de 375\,m a 2\,km de pixel. O gráfico
+          mostra a \emph{composição da amostra} — não dá para comparar
+          intensidade de fogo entre plataformas, e a aplicação diz isso.
+    \item \cod{risco\_fogo} traz o sentinela $-999$ em 87 registros;
+          130 dos 8.330 acabam nulos.
+    \item Municípios e estados vêm \textbf{recortados pelo bioma}: a área
+          mostrada é sempre \emph{área dentro do bioma}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Fecho}
+  \begin{itemize}
+    \item Todas as consultas espaciais rodam \textbf{no PostGIS}.
+    \item A aplicação é \textbf{cliente do SGBD por driver}: não é linha de
+          comando, não é a interface do PostgreSQL, não é o QGIS.
+    \item Os dados são do \textbf{INPE}, sob CC BY-SA 4.0, com proveniência
+          registrada arquivo a arquivo.
+    \item As bibliotecas são servidas localmente: a aplicação
+          \textbf{roda sem internet}.
+  \end{itemize}
+
+  \vfill
+  \begin{center}
+    \Large\color{verde}
+    Obrigado.
+  \end{center}
+\end{frame}
+
+% =====================================================================
+\appendix
+
+\begin{frame}[plain]
+  \vfill\centering
+  {\Large\color{cinza}Reserva}\\[1ex]
+  {\small Capturas, caso a demonstração ao vivo falhe}
+  \vfill
+\end{frame}
+
+\begin{frame}{Reserva — camadas e filtros}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{01-mapa-camadas}
+\end{frame}
+
+\begin{frame}{Reserva — consulta com realce no mapa}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{02-consulta-destaque}
+\end{frame}
+
+\begin{frame}{Reserva — recorte por raio (medido em metros)}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{03-recorte-raio}
+\end{frame}
+
+\begin{frame}{Reserva — o banco recusando o registro}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{04-restricao-espacial-recusa}
+\end{frame}
+
+\begin{frame}{Reserva — entrada de dados por área}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{07-registro-area}
+\end{frame}
+
+\begin{frame}{Reserva — gráficos e limitações}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{05-graficos}
+\end{frame}
+
+\begin{frame}{Reserva — sem mapa base: o dado é do banco}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{06-sem-mapa-base}
+\end{frame}
+
+\end{document}

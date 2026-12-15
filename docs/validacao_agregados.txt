@@ -1,0 +1,56 @@
+Tempo de execu��o est� ativado.
+DROP MATERIALIZED VIEW
+Tempo: 11,744 ms
+SELECT 280
+Tempo: 46140,625 ms (00:46,141)
+CREATE INDEX
+Tempo: 1,934 ms
+CREATE INDEX
+Tempo: 1,608 ms
+COMMENT
+Tempo: 0,988 ms
+DROP MATERIALIZED VIEW
+Tempo: 0,238 ms
+SELECT 8308
+Tempo: 237595,596 ms (03:57,596)
+CREATE INDEX
+Tempo: 15,100 ms
+CREATE INDEX
+Tempo: 7,210 ms
+COMMENT
+Tempo: 0,403 ms
+DROP MATERIALIZED VIEW
+Tempo: 0,166 ms
+SELECT 46
+Tempo: 324,476 ms
+CREATE INDEX
+Tempo: 5,051 ms
+COMMENT
+Tempo: 0,308 ms
+ANALYZE
+Tempo: 11,358 ms
+ANALYZE
+Tempo: 12,841 ms
+ANALYZE
+Tempo: 1,647 ms
+Tempo de execu��o est� desativado.
+
+== Conferencia das visoes materializadas ==
+            visao            | linhas | area_km2 
+-----------------------------+--------+----------
+ mv_supressao_municipio_ano  |    280 | 16897.00
+ mv_supressao_proxima_agua   |   8308 |  4937.92
+ mv_supressao_terra_indigena |     46 |    81.73
+(3 linhas)
+
+
+Area total recortada por municipio x area total bruta do PRODES:
+Os dois valores batem (16.897,00 km2), e isso CONFIRMA duas coisas:
+  1. todo poligono do PRODES cai dentro de algum municipio da base;
+  2. o recorte por ST_Intersection nao perde nem duplica area.
+Se divergirem, ha poligono fora da malha municipal -- investigue.
+ recortada_km2 | bruta_km2 
+---------------+-----------
+      16897.00 |  16897.00
+(1 linha)
+

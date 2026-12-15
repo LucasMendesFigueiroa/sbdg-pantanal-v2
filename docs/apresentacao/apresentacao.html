@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SBDG Pantanal — Projeto Prático CSI803</title>
+<style>
+  /* Sem CDN: a apresentacao tem de abrir sem internet, inclusive na sala. */
+  :root{
+    --fundo:#0f1419; --papel:#161d24; --tinta:#e8eef2; --fraco:#93a4b1;
+    --verde:#36b37e; --vermelho:#e05c5c; --ambar:#e8a33d; --linha:#263039;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--fundo);color:var(--tinta);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+
+  /* O palco mantem 16:9 e escala para caber em qualquer tela ou projetor. */
+  #palco{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #slide{width:1280px;height:720px;position:relative;transform-origin:center center}
+
+  .s{position:absolute;inset:0;padding:58px 72px;display:none;
+     flex-direction:column;background:var(--papel);border-radius:10px;
+     box-shadow:0 18px 60px rgba(0,0,0,.55)}
+  .s.ativo{display:flex;animation:entra .22s ease-out}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  h1{font-size:46px;line-height:1.15;font-weight:650;letter-spacing:-.5px}
+  h2{font-size:34px;font-weight:600;margin-bottom:26px;letter-spacing:-.3px}
+  h2 .n{color:var(--verde);font-weight:400;margin-right:12px}
+  p,li{font-size:23px;line-height:1.52}
+  ul{margin-left:26px}
+  li{margin-bottom:13px}
+  li::marker{color:var(--verde)}
+  strong{color:#fff;font-weight:620}
+  .fraco{color:var(--fraco)}
+  .verde{color:var(--verde)}
+  .vermelho{color:var(--vermelho)}
+  code,.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;
+    background:rgba(255,255,255,.07);padding:2px 7px;border-radius:4px}
+
+  .centro{align-items:center;justify-content:center;text-align:center}
+  .destaque{font-size:30px;line-height:1.45;max-width:980px}
+
+  table{border-collapse:collapse;font-size:21px;width:100%}
+  th{text-align:left;color:var(--fraco);font-weight:600;font-size:18px;
+     text-transform:uppercase;letter-spacing:.5px;padding:0 16px 10px 0;
+     border-bottom:2px solid var(--linha)}
+  td{padding:11px 16px 11px 0;border-bottom:1px solid var(--linha)}
+  td.num,th.num{text-align:right}
+  tr.total td{font-weight:700;color:#fff;border-bottom:none}
+
+  .cols{display:flex;gap:46px;flex:1}
+  .col{flex:1;min-width:0}
+
+  /* Deixa para trocar para o navegador. Sem conteudo, de proposito. */
+  .aovivo{background:linear-gradient(145deg,#12201a,#0f1b16)}
+  .aovivo .selo{display:inline-flex;align-items:center;gap:11px;
+    font-size:17px;font-weight:700;letter-spacing:2.5px;color:var(--verde);
+    border:2px solid var(--verde);border-radius:30px;padding:8px 22px;margin-bottom:28px}
+  .pulso{width:11px;height:11px;border-radius:50%;background:var(--verde);
+    animation:pulso 1.5s ease-in-out infinite}
+  @keyframes pulso{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+  .aovivo h1{font-size:62px}
+  .dica{margin-top:26px;font-size:20px;color:var(--fraco)}
+  .dica kbd{background:#223;border:1px solid #3a4652;border-radius:5px;
+    padding:3px 9px;font-family:inherit;font-size:17px}
+
+  figure{flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;min-height:0;cursor:zoom-in}
+  figure img{max-width:100%;max-height:100%;object-fit:contain;
+    border-radius:6px;background:#fff}
+  figcaption{margin-top:14px;font-size:17px;color:var(--fraco)}
+
+  /* Barra inferior -------------------------------------------------- */
+  #barra{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;
+    align-items:center;gap:18px;padding:0 20px;background:rgba(10,14,18,.92);
+    border-top:1px solid var(--linha);font-size:15px;color:var(--fraco);z-index:40}
+  #barra button{background:none;border:1px solid var(--linha);color:var(--fraco);
+    border-radius:6px;padding:5px 13px;font:inherit;font-size:14px;cursor:pointer}
+  #barra button:hover{border-color:var(--verde);color:var(--verde)}
+  #cronometro{font-family:"Cascadia Mono",Consolas,monospace;font-size:18px;
+    font-weight:700;color:var(--tinta);min-width:66px}
+  #cronometro.atencao{color:var(--ambar)}
+  #cronometro.estourou{color:var(--vermelho)}
+  #secao{flex:1;text-align:center;color:var(--fraco)}
+  #prog{position:fixed;left:0;bottom:46px;height:3px;background:var(--verde);
+    width:0;transition:width .25s;z-index:41}
+
+  /* Notas do apresentador ------------------------------------------- */
+  #notas{position:fixed;right:0;top:0;bottom:46px;width:390px;z-index:45;
+    background:#0b1116;border-left:1px solid var(--linha);padding:26px;
+    overflow-y:auto;display:none}
+  #notas.aberto{display:block}
+  #notas h3{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--verde);margin-bottom:16px}
+  #notas .corpo{font-size:17px;line-height:1.58;color:#c3d0da}
+  #notas .corpo em{color:var(--verde);font-style:normal;font-weight:600}
+
+  /* Visao geral ------------------------------------------------------ */
+  #geral{position:fixed;inset:0;background:#080b0e;z-index:60;
+    display:none;overflow-y:auto;padding:34px}
+  #geral.aberto{display:block}
+  #grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+  .mini{background:var(--papel);border:2px solid var(--linha);border-radius:7px;
+    padding:13px;cursor:pointer;min-height:92px}
+  .mini:hover{border-color:var(--verde)}
+  .mini.atual{border-color:var(--verde);background:#18241d}
+  .mini .mn{font-size:12px;color:var(--fraco);margin-bottom:5px}
+  .mini .mt{font-size:14px;line-height:1.32;color:var(--tinta)}
+
+  /* Lupa ------------------------------------------------------------- */
+  #lupa{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:70;
+    display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:18px}
+  #lupa.aberto{display:flex}
+  #lupa img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:5px}
+
+  @media print{
+    #barra,#prog,#notas,#geral,#lupa{display:none!important}
+    html,body{overflow:visible;background:#fff}
+    #palco{position:static}
+    #slide{transform:none!important}
+    .s{display:flex!important;position:relative;page-break-after:always;
+       height:720px;border-radius:0;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="palco"><div id="slide">
+
+<!-- 1 --><section class="s centro" data-secao="Capa"
+  data-nota="Nao leia o slide. Diga o nome do trabalho e passe. <em>O cronometro comeca aqui: tecla T.</em>">
+  <h1>Supressão de vegetação nativa<br>e focos de calor no Pantanal</h1>
+  <p style="font-size:27px;margin-top:26px" class="verde">Um Sistema de Banco de Dados Geográfico</p>
+  <p style="margin-top:46px" class="fraco">Lucas Mendes Figueiroa<br>
+     CSI803 — Banco de Dados Geográficos · UFOP · DECSI</p>
+</section>
+
+<!-- 2 --><section class="s" data-secao="O problema"
+  data-nota="O ponto central: <em>nenhuma dessas perguntas se responde com planilha</em>. Todas dependem de relacao espacial. Se o professor so ouvir uma frase, que seja essa.">
+  <h2><span class="n">01</span>O problema</h2>
+  <p>O INPE publica dois fenômenos do Pantanal <strong>separadamente</strong>:</p>
+  <ul style="margin-top:18px">
+    <li><strong>PRODES</strong> — supressão anual da vegetação nativa</li>
+    <li><strong>Programa Queimadas</strong> — focos de calor</li>
+  </ul>
+  <p style="margin-top:26px">Lado a lado, eles não respondem perguntas simples:</p>
+  <ul style="margin-top:14px">
+    <li>Quanta mata foi suprimida <strong>dentro</strong> de uma unidade de conservação?</li>
+    <li>Quantos focos caíram <strong>dentro</strong> de uma terra indígena?</li>
+    <li>Quanta supressão ocorreu a <strong>menos de 1 km</strong> de um rio?</li>
+  </ul>
+  <p class="verde" style="margin-top:auto;font-size:26px">
+     Nenhuma se responde com planilha: todas dependem de <strong>relação espacial</strong>.</p>
+</section>
+
+<!-- 3 --><section class="s" data-secao="A base"
+  data-nota="Aponte o total. Nao leia a tabela linha a linha: diga <em>oitenta mil feicoes, oito tabelas, um unico SRID</em> e siga.">
+  <h2><span class="n">02</span>A base</h2>
+  <div class="cols">
+    <div class="col">
+      <ul>
+        <li><strong>8 tabelas espaciais</strong></li>
+        <li><strong>80.595 feições</strong></li>
+        <li><strong>EPSG:4674</strong> (SIRGAS 2000)</li>
+        <li>Índices <strong>GiST</strong> em todas as geometrias</li>
+        <li>Validação: <strong>0</strong> inválidas, vazias ou nulas</li>
+      </ul>
+      <p class="fraco" style="font-size:19px;margin-top:26px">
+        Dados do INPE sob CC BY-SA 4.0, com proveniência registrada
+        arquivo a arquivo (URL e SHA-256).</p>
+    </div>
+    <div class="col">
+      <table>
+        <tr><th>Camada</th><th class="num">Feições</th></tr>
+        <tr><td>Supressão (PRODES)</td><td class="num">37.152</td></tr>
+        <tr><td>Hidrografia</td><td class="num">35.061</td></tr>
+        <tr><td>Focos de calor</td><td class="num">8.330</td></tr>
+        <tr><td>Municípios</td><td class="num">22</td></tr>
+        <tr><td>Unid. conservação</td><td class="num">19</td></tr>
+        <tr><td>Terras indígenas</td><td class="num">8</td></tr>
+        <tr><td>Estados</td><td class="num">2</td></tr>
+        <tr><td>Limite do bioma</td><td class="num">1</td></tr>
+        <tr class="total"><td>Total</td><td class="num">80.595</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4 --><section class="s" data-secao="SRC"
+  data-nota="Mostra que a escolha do SRC foi <em>decisao</em>, nao acaso. Se o tempo apertar, este slide pode ser cortado.">
+  <h2><span class="n">03</span>Por que SIRGAS 2000, e não WGS 84</h2>
+  <ul>
+    <li>É o datum <strong>oficial do Brasil</strong> desde 2015.</li>
+    <li>É o SRC <strong>nativo</strong> das camadas do TerraBrasilis — adotá-lo
+        evita reprojetar 72 mil polígonos na carga.</li>
+    <li>A saída da API é convertida para <strong>EPSG:4326</strong>, porque o
+        GeoJSON (RFC 7946) exige WGS 84.</li>
+  </ul>
+  <p class="verde destaque" style="margin-top:auto;text-align:center;align-self:center">
+     Armazenar em 4674 e servir em 4326 é decisão de projeto, não descuido.</p>
+</section>
+
+<!-- 5 --><section class="s" data-secao="OMT-G"
+  data-nota="Aponte <em>uma</em> coisa: os relacionamentos tracejados sao espaciais (intersects, within, dwithin 1km), nao chaves estrangeiras. Clique na imagem para ampliar.">
+  <h2><span class="n">04</span>Esquema conceitual — OMT-G</h2>
+  <figure onclick="amplia('figuras/omtg.jpg')">
+    <img src="figuras/omtg.jpg" alt="Esquema conceitual OMT-G">
+    <figcaption>Clique para ampliar</figcaption>
+  </figure>
+</section>
+
+<!-- 6 --><section class="s" data-secao="DER"
+  data-nota="Esquema fisico. Destaque o rodape: <em>todas as geometrias em EPSG:4674</em>. Pode ser cortado se o tempo apertar; mantenha o OMT-G.">
+  <h2><span class="n">05</span>Esquema físico — DER</h2>
+  <figure onclick="amplia('figuras/der.jpg')">
+    <img src="figuras/der.jpg" alt="Diagrama entidade-relacionamento">
+    <figcaption>Clique para ampliar</figcaption>
+  </figure>
+</section>
+
+<!-- 7 --><section class="s" data-secao="Modelagem"
+  data-nota="O terceiro item e o mais forte: a relacao supressao-municipio <em>nao pode</em> ser chave estrangeira, porque um poligono cruza divisas. E isso que diferencia modelagem geografica de modelagem comum.">
+  <h2><span class="n">06</span>Decisões de modelagem</h2>
+  <ul>
+    <li>Arquitetura <strong>integrada</strong>: PostgreSQL + PostGIS,
+        não arquitetura dual.</li>
+    <li>Geometrias <strong>tipadas por typmod</strong>:
+        <code>geometry(MultiPolygon, 4674)</code> e <code>geometry(Point, 4674)</code>.</li>
+    <li>A relação supressão ↔ município é <strong>espacial</strong>, não chave
+        estrangeira: um polígono do PRODES cruza divisas municipais.</li>
+    <li>Validação pós-carga: <strong>0</strong> geometrias inválidas, vazias ou
+        nulas; <strong>0</strong> chaves órfãs; <strong>1</strong> único SRID.</li>
+  </ul>
+</section>
+
+<!-- 8 --><section class="s aovivo centro" data-secao="Demonstração"
+  data-nota="Troque para o navegador. Ligue UCs e terras indigenas, filtre <em>Ano = 2024</em>, aproxime uma vez para mostrar o detalhe aumentando.">
+  <div class="selo"><span class="pulso"></span>AO VIVO</div>
+  <h1>Camadas e filtros</h1>
+  <p class="dica">Alt+Tab para o navegador · <kbd>N</kbd> abre as notas</p>
+</section>
+
+<!-- 9 --><section class="s" data-secao="Demonstração"
+  data-nota="Diga o numero: <em>nenhuma camada passa de 0,31 s</em>. E mencione o recorte pelo bioma antes que perguntem.">
+  <h2><span class="n">07</span>O que observar nas camadas</h2>
+  <ul>
+    <li>Cada camada é recortada pela <strong>janela do mapa</strong>
+        (<code>&amp;&amp;</code> + índice GiST) e simplificada conforme o zoom.</li>
+    <li>Sem isso, 37 mil polígonos não caberiam na resposta.</li>
+    <li><strong>Nenhuma camada passa de 0,31 s.</strong></li>
+  </ul>
+  <p class="fraco" style="margin-top:auto;font-size:21px">
+    Municípios e estados vêm <strong>recortados pelo bioma</strong> — é assim que o
+    INPE publica. A interface avisa, e a coluna chama-se
+    <code>area_no_bioma_km2</code>.</p>
+</section>
+
+<!-- 10 --><section class="s aovivo centro" data-secao="Demonstração"
+  data-nota="Consulta 3 (focos dentro de UCs), depois a 2 (area por municipio). Na 2, explique o <em>ST_Intersection</em>: sem recortar, a mesma mata contaria duas vezes.">
+  <div class="selo"><span class="pulso"></span>AO VIVO</div>
+  <h1>Consultas espaciais</h1>
+  <p class="dica">Consulta 3 → realce no mapa · depois consulta 2</p>
+</section>
+
+<!-- 11 --><section class="s" data-secao="Demonstração"
+  data-nota="A frase verde e o argumento central do trabalho: <em>o Python nao calcula geometria</em>. Ele monta o SQL, liga parametros e transporta.">
+  <h2><span class="n">08</span>As consultas e seus operadores</h2>
+  <table>
+    <tr><th style="width:34px">#</th><th>Pergunta</th><th>Operadores</th></tr>
+    <tr><td>2</td><td>Área suprimida por município</td>
+        <td><code>ST_Intersection</code>, <code>ST_Area</code></td></tr>
+    <tr><td>3</td><td>Focos dentro de UCs</td><td><code>ST_Within</code></td></tr>
+    <tr><td>4</td><td>Supressão a 1 km de água</td>
+        <td><code>ST_DWithin</code> sobre <code>geography</code></td></tr>
+    <tr><td>5</td><td>Supressão em terra indígena</td><td><code>ST_Intersection</code></td></tr>
+    <tr><td>6</td><td>Fogo sobre área suprimida</td><td>junção espacial + temporal</td></tr>
+  </table>
+  <p class="verde" style="margin-top:auto;font-size:25px;text-align:center">
+     Toda consulta espacial roda <strong>no PostGIS</strong>. O Python monta o SQL,
+     liga parâmetros e transporta — <strong>não calcula geometria</strong>.</p>
+</section>
+
+<!-- 12 --><section class="s aovivo centro" data-secao="Demonstração"
+  data-nota="Desenhe sobre uma area com muita mancha vermelha. Se sobrar tempo, mostre tambem <em>ponto e raio</em> e diga a frase dos metros.">
+  <div class="selo"><span class="pulso"></span>AO VIVO</div>
+  <h1>Recorte desenhado no mapa</h1>
+  <p class="dica">Desenhe sobre uma área com muita supressão</p>
+</section>
+
+<!-- 13 --><section class="s" data-secao="Demonstração"
+  data-nota="Frase que vale a nota: <em>um grau de longitude encolhe conforme a latitude</em>. Mostra que voce entendeu dado geografico, nao so coordenada.">
+  <h2><span class="n">09</span>Medir certo</h2>
+  <p>O polígono desenhado vai ao banco <strong>como geometria</strong>, por
+     parâmetro ligado — nunca concatenado no SQL.</p>
+  <p class="verde destaque" style="margin:38px 0;text-align:center;align-self:center">
+     O raio é medido em <strong>metros</strong>,
+     convertendo para <code>geography</code>.</p>
+  <p>Medir raio em <strong>graus</strong> sobre dado geográfico dá errado: um grau
+     de longitude encolhe conforme a latitude. É a diferença entre
+     <strong>medir</strong> e <strong>parecer medir</strong>.</p>
+</section>
+
+<!-- 14 --><section class="s aovivo centro" data-secao="Integridade"
+  data-nota="<em>O melhor momento. Nao corte.</em> Grave um registro dentro do bioma (aceito), depois um fora (recusado). Escolha ponto OU area, nunca os dois.">
+  <div class="selo"><span class="pulso"></span>AO VIVO</div>
+  <h1>O banco recusando dado errado</h1>
+  <p class="dica">Dentro do bioma: aceito · Fora: recusado pelo <em>trigger</em></p>
+</section>
+
+<!-- 15 --><section class="s" data-secao="Integridade"
+  data-nota="Diga <em>sete</em> e deixe no ar. Depois o rodape: os controles positivos importam, porque um gatilho que recusasse tudo passaria sem eles.">
+  <h2><span class="n">10</span>Restrições de integridade espacial</h2>
+  <p style="margin-bottom:18px">São <strong>7 gatilhos</strong>, e cada um recusa
+     <strong>no banco</strong>, não na tela:</p>
+  <table>
+    <tr><th>Gatilho</th><th>O que garante</th></tr>
+    <tr><td><code>trg_foco_rt</code></td><td>foco dentro de município do bioma</td></tr>
+    <tr><td><code>trg_desmatamento_rt</code></td><td>polígono intersecta o bioma</td></tr>
+    <tr><td><code>trg_uc_rt</code></td><td>UC intersecta o bioma</td></tr>
+    <tr><td><code>trg_ti_rt</code></td><td>terra indígena intersecta o bioma</td></tr>
+    <tr><td><code>trg_hidrografia_rt</code></td><td>corpo d'água intersecta o bioma</td></tr>
+    <tr><td><code>trg_municipio_r4</code></td><td>subdivisão planar (sem sobreposição)</td></tr>
+    <tr><td><code>trg_municipio_r8</code></td><td>agregação espacial</td></tr>
+  </table>
+  <p class="fraco" style="margin-top:auto;font-size:19px">
+    <code>sql/teste_restricoes.sql</code>: 8 testes negativos e 2 controles
+    positivos. Os controles importam — um gatilho que recusasse <em>tudo</em>
+    passaria sem eles.</p>
+</section>
+
+<!-- 16 --><section class="s" data-secao="Integridade"
+  data-nota="<em>Quem recusou foi o trigger, nao a aplicacao.</em> Essa distincao e o coracao da aula 9 e provavelmente o que mais pesa na nota.">
+  <h2><span class="n">11</span>A mensagem é do banco, não da aplicação</h2>
+  <p class="vermelho mono" style="font-size:25px;text-align:center;margin:30px 0;
+     padding:24px;border:2px solid var(--vermelho);border-radius:8px;line-height:1.5">
+     RT violada: o foco não está dentro<br>de nenhum município do bioma</p>
+  <ul>
+    <li>Quem recusou foi o <strong>trigger</strong>, não o código da aplicação.</li>
+    <li>O município <strong>não é digitado</strong>: o banco o deriva por
+        <code>ST_Within</code>.</li>
+    <li>Registros do usuário ficam marcados <code>USUARIO</code>, fora das
+        estatísticas — e a aplicação <strong>não apaga</strong> dado oficial do INPE.</li>
+  </ul>
+</section>
+
+<!-- 17 --><section class="s" data-secao="Desempenho"
+  data-nota="Rode a consulta ao vivo enquanto fala. Ela demora de proposito: <em>e o preco de recortar 37 mil poligonos</em>. Depois desmarque e rode de novo.">
+  <h2><span class="n">12</span>A decisão que mais mudou o resultado</h2>
+  <p>A consulta 2 recorta 37.152 polígonos contra 22 municípios.
+     Não é SQL mal escrito — é o preço da operação.</p>
+  <table style="margin-top:24px">
+    <tr><th>Consulta</th><th class="num">Ao vivo</th>
+        <th class="num">Materializada</th><th class="num">Ganho</th></tr>
+    <tr><td>2 — por município</td><td class="num">44,39 s</td>
+        <td class="num verde">0,005 s</td><td class="num">9.413×</td></tr>
+    <tr><td>4 — a 1 km de água</td><td class="num">48,40 s</td>
+        <td class="num verde">0,007 s</td><td class="num">7.369×</td></tr>
+    <tr><td>6 — fogo sobre supressão</td><td class="num">41,08 s</td>
+        <td class="num verde">0,010 s</td><td class="num">4.038×</td></tr>
+  </table>
+  <p class="verde" style="margin-top:auto;font-size:24px">
+     Resultado <strong>idêntico</strong>, conferido linha a linha.
+     <span class="fraco" style="font-size:20px">E a consulta original continua
+     acessível, porque é ela que explica o que o sistema faz.</span></p>
+</section>
+
+<!-- 18 --><section class="s" data-secao="Desempenho"
+  data-nota="Slide opcional. Mostra que a decisao veio de <em>medicao</em>, nao de palpite. Corte se estiver acima dos 8 minutos.">
+  <h2><span class="n">13</span>Outra medição que mudou o código</h2>
+  <p><code>ST_SimplifyPreserveTopology</code> dominava o tempo de resposta.
+     Medido nas 2.000 maiores feições da hidrografia:</p>
+  <table style="margin-top:24px;max-width:640px">
+    <tr><th>Expressão</th><th class="num">Tempo</th></tr>
+    <tr><td><code>ST_SimplifyPreserveTopology</code></td><td class="num">1.653 ms</td></tr>
+    <tr><td><code>ST_Simplify</code></td><td class="num verde"><strong>151 ms</strong></td></tr>
+    <tr><td>só <code>ST_Transform</code></td><td class="num">158 ms</td></tr>
+  </table>
+  <p class="fraco" style="margin-top:auto;font-size:21px">
+    Preservar topologia é o certo para <strong>gravar</strong>. Mas esta geometria é
+    <strong>de desenho</strong>: descartável, sub-pixel, e nunca volta a nenhuma
+    tabela. Trocar foi decisão consciente, não descuido.</p>
+</section>
+
+<!-- 19 --><section class="s" data-secao="Limitações"
+  data-nota="Mostrar limitacao <em>conta a favor</em>: prova que voce conhece o dado. A linha interrompida do grafico e o melhor exemplo.">
+  <h2><span class="n">14</span>O que o sistema não esconde</h2>
+  <ul>
+    <li>A série do PRODES <strong>não tem 2012 nem 2015</strong>. O gráfico
+        interrompe a linha de propósito: ligar os pontos sugeriria um dado
+        que não existe.</li>
+    <li>São <strong>12 satélites</strong>, de 375 m a 2 km de pixel. O gráfico mostra a
+        <em>composição da amostra</em> — não dá para comparar intensidade de fogo
+        entre plataformas, e a aplicação diz isso.</li>
+    <li><code>risco_fogo</code> traz o sentinela <strong>−999</strong> em 87 registros;
+        130 dos 8.330 acabam nulos.</li>
+    <li>Municípios e estados vêm <strong>recortados pelo bioma</strong>.</li>
+  </ul>
+</section>
+
+<!-- 20 --><section class="s" data-secao="Fecho"
+  data-nota="O segundo item responde a exigencia do enunciado: <em>nao e linha de comando, nao e a interface do SGBD, nao e o QGIS</em>. Diga isso olhando para o professor.">
+  <h2><span class="n">15</span>Fecho</h2>
+  <ul>
+    <li>Todas as consultas espaciais rodam <strong>no PostGIS</strong>.</li>
+    <li>A aplicação é <strong>cliente do SGBD por driver</strong>: não é linha de
+        comando, não é a interface do PostgreSQL, não é o QGIS.</li>
+    <li>Os dados são do <strong>INPE</strong>, sob CC BY-SA 4.0, com proveniência
+        registrada arquivo a arquivo.</li>
+    <li>As bibliotecas são servidas localmente: a aplicação
+        <strong>roda sem internet</strong>.</li>
+  </ul>
+  <p class="verde" style="margin-top:auto;font-size:36px;text-align:center">Obrigado.</p>
+</section>
+
+<!-- 21 --><section class="s centro" data-secao="Reserva"
+  data-nota="A partir daqui e <em>reserva</em>. Pule para ca se a demonstracao ao vivo falhar.">
+  <h1 class="fraco" style="font-size:40px">Reserva</h1>
+  <p class="fraco" style="margin-top:14px">Capturas, caso a demonstração ao vivo falhe</p>
+</section>
+
+<!-- 22 --><section class="s" data-secao="Reserva" data-nota="Reserva do slide 8.">
+  <h2>Camadas e filtros</h2>
+  <figure onclick="amplia('figuras/01-mapa-camadas.jpg')">
+    <img src="figuras/01-mapa-camadas.jpg" alt="Mapa com camadas"></figure>
+</section>
+
+<!-- 23 --><section class="s" data-secao="Reserva" data-nota="Reserva do slide 10.">
+  <h2>Consulta com realce no mapa</h2>
+  <figure onclick="amplia('figuras/02-consulta-destaque.jpg')">
+    <img src="figuras/02-consulta-destaque.jpg" alt="Consulta com realce"></figure>
+</section>
+
+<!-- 24 --><section class="s" data-secao="Reserva" data-nota="Reserva do slide 12.">
+  <h2>Recorte por raio — medido em metros</h2>
+  <figure onclick="amplia('figuras/03-recorte-raio.jpg')">
+    <img src="figuras/03-recorte-raio.jpg" alt="Recorte por raio"></figure>
+</section>
+
+<!-- 25 --><section class="s" data-secao="Reserva"
+  data-nota="<em>A reserva mais importante.</em> Se so der para mostrar uma captura, mostre esta.">
+  <h2>O banco recusando o registro</h2>
+  <figure onclick="amplia('figuras/04-restricao-espacial-recusa.jpg')">
+    <img src="figuras/04-restricao-espacial-recusa.jpg" alt="Restrição espacial recusando"></figure>
+</section>
+
+<!-- 26 --><section class="s" data-secao="Reserva" data-nota="Reserva da entrada por area.">
+  <h2>Entrada de dados por área</h2>
+  <figure onclick="amplia('figuras/07-registro-area.jpg')">
+    <img src="figuras/07-registro-area.jpg" alt="Registro por área"></figure>
+</section>
+
+<!-- 27 --><section class="s" data-secao="Reserva" data-nota="Reserva do slide 14.">
+  <h2>Gráficos e limitações</h2>
+  <figure onclick="amplia('figuras/05-graficos.jpg')">
+    <img src="figuras/05-graficos.jpg" alt="Gráficos"></figure>
+</section>
+
+<!-- 28 --><section class="s" data-secao="Reserva"
+  data-nota="Use se perguntarem <em>o mapa nao e da Esri?</em>. Sem o mapa base, todos os dados continuam: vem do PostGIS.">
+  <h2>Sem mapa base: o dado é do banco</h2>
+  <figure onclick="amplia('figuras/06-sem-mapa-base.jpg')">
+    <img src="figuras/06-sem-mapa-base.jpg" alt="Sem mapa base"></figure>
+</section>
+
+</div></div>
+
+<div id="prog"></div>
+<div id="barra">
+  <button onclick="vai(-1)">&#9664;</button>
+  <button onclick="vai(1)">&#9654;</button>
+  <span id="pos">1 / 28</span>
+  <span id="secao">Capa</span>
+  <span id="cronometro">10:00</span>
+  <button onclick="relogio()" id="btCron">Iniciar</button>
+  <button onclick="zera()">Zerar</button>
+  <button onclick="notas()">Notas <span class="fraco">N</span></button>
+  <button onclick="geral()">Visão geral <span class="fraco">O</span></button>
+</div>
+
+<aside id="notas"><h3>Notas do apresentador</h3><div class="corpo"></div></aside>
+<div id="geral"><div id="grade"></div></div>
+<div id="lupa" onclick="this.classList.remove('aberto')"><img src="" alt=""></div>
+
+<script>
+'use strict';
+var slides = Array.prototype.slice.call(document.querySelectorAll('.s'));
+var i = 0, segundos = 600, tick = null;
+
+function mostra(n){
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach(function(s, k){ s.classList.toggle('ativo', k === i); });
+  document.getElementById('pos').textContent = (i + 1) + ' / ' + slides.length;
+  document.getElementById('secao').textContent = slides[i].dataset.secao || '';
+  document.getElementById('prog').style.width = ((i + 1) / slides.length * 100) + '%';
+  document.querySelector('#notas .corpo').innerHTML =
+    slides[i].dataset.nota || '<span class="fraco">sem notas</span>';
+  Array.prototype.slice.call(document.querySelectorAll('.mini')).forEach(
+    function(m, k){ m.classList.toggle('atual', k === i); });
+  try { localStorage.setItem('sbdg_slide', JSON.stringify({i: i, t: Date.now()})); } catch (e) {}
+}
+function vai(d){ mostra(i + d); }
+
+/* Cronometro: 10 minutos e o limite do enunciado. */
+function pinta(){
+  var el = document.getElementById('cronometro');
+  var m = Math.floor(Math.abs(segundos) / 60);
+  var s = String(Math.abs(segundos) % 60);
+  if (s.length < 2) s = '0' + s;
+  el.textContent = (segundos < 0 ? '-' : '') + m + ':' + s;
+  el.className = segundos < 0 ? 'estourou' : (segundos <= 120 ? 'atencao' : '');
+}
+function relogio(){
+  var bt = document.getElementById('btCron');
+  if (tick){ clearInterval(tick); tick = null; bt.textContent = 'Continuar'; }
+  else { tick = setInterval(function(){ segundos--; pinta(); }, 1000);
+         bt.textContent = 'Pausar'; }
+}
+function zera(){
+  if (tick){ clearInterval(tick); tick = null; }
+  segundos = 600; pinta();
+  document.getElementById('btCron').textContent = 'Iniciar';
+}
+
+function notas(){ document.getElementById('notas').classList.toggle('aberto'); escala(); }
+function geral(){ document.getElementById('geral').classList.toggle('aberto'); }
+function amplia(src){
+  var l = document.getElementById('lupa');
+  l.querySelector('img').src = src;
+  l.classList.add('aberto');
+}
+
+/* Escala o palco para caber na tela, com ou sem o painel de notas. */
+function escala(){
+  var aberto = document.getElementById('notas').classList.contains('aberto');
+  var larg = window.innerWidth - (aberto ? 390 : 0) - 36;
+  var alt  = window.innerHeight - 46 - 36;
+  var f = Math.min(larg / 1280, alt / 720);
+  document.getElementById('slide').style.transform = 'scale(' + f + ')';
+  var p = document.getElementById('palco');
+  p.style.paddingRight = aberto ? '390px' : '0';
+  p.style.paddingBottom = '46px';
+}
+
+/* Visao geral: uma miniatura por slide. */
+slides.forEach(function(s, k){
+  var t = s.querySelector('h1, h2');
+  /* textContent cola as palavras separadas por <br>; vira "nativae focos". */
+  var titulo = '—';
+  if (t){
+    titulo = t.innerHTML
+      .replace(/<br\s*\/?>/gi, ' ')     // quebra de linha vira espaco
+      .replace(/<[^>]+>/g, '')          // tira o <span> do numero
+      .replace(/^\s*\d+\s*/, '')        // tira o numero da secao
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  var d = document.createElement('div');
+  d.className = 'mini';
+  d.innerHTML = '<div class="mn">' + (k + 1) + '</div><div class="mt">' +
+                titulo + '</div>';
+  d.onclick = function(){ mostra(k); geral(); };
+  document.getElementById('grade').appendChild(d);
+});
+
+document.addEventListener('keydown', function(e){
+  var k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' '){ e.preventDefault(); vai(1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp'){ e.preventDefault(); vai(-1); }
+  else if (k === 'Home'){ mostra(0); }
+  else if (k === 'End'){ mostra(slides.length - 1); }
+  else if (k === 'n' || k === 'N'){ notas(); }
+  else if (k === 'o' || k === 'O'){ geral(); }
+  else if (k === 't' || k === 'T'){ relogio(); }
+  else if (k === 'Escape'){
+    document.getElementById('geral').classList.remove('aberto');
+    document.getElementById('lupa').classList.remove('aberto');
+  }
+});
+
+/* Clicar no slide avanca; clicar numa figura amplia, sem avancar. */
+document.getElementById('slide').addEventListener('click', function(e){
+  if (!e.target.closest('figure')) vai(1);
+});
+window.addEventListener('resize', escala);
+
+/* Retoma onde parou, mas so por 30 minutos: util no ensaio, e evita abrir
+   no slide 17 no dia da apresentacao. */
+var inicial = 0;
+try {
+  var g = JSON.parse(localStorage.getItem('sbdg_slide') || 'null');
+  if (g && Date.now() - g.t < 30 * 60 * 1000) inicial = g.i || 0;
+} catch (e) {}
+escala(); pinta(); mostra(inicial);
+</script>
+</body>
+</html>

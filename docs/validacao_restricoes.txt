@@ -1,0 +1,117 @@
+CREATE FUNCTION
+COMMENT
+CREATE FUNCTION
+COMMENT
+CREATE FUNCTION
+COMMENT
+CREATE FUNCTION
+COMMENT
+CREATE FUNCTION
+COMMENT
+CREATE FUNCTION
+COMMENT
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+
+=== R1 / R4: preenchimento do plano e subdivisao planar ===
+    (nenhuma linha = restricao satisfeita)
+ restricao | violacao | valor 
+-----------+----------+-------
+(0 linha)
+
+
+=== R8: agregacao espacial municipio -> limite_bioma ===
+    (nenhuma linha = restricao satisfeita)
+ condicao | violacao | valor 
+----------+----------+-------
+(0 linha)
+
+
+=== RT: relacionamentos topologicos ===
+    (esperado: 0 violacoes em todas as linhas)
+                 relacionamento                  | violacoes 
+-------------------------------------------------+-----------
+ RT: foco_calor WITHIN municipio (FK derivada)   |         0
+ RT: foco_calor WITHIN limite_bioma              |         0
+ RT: desmatamento_anual INTERSECTS limite_bioma  |         0
+ RT: hidrografia INTERSECTS limite_bioma         |         0
+ RT: unidade_conservacao INTERSECTS limite_bioma |         0
+ RT: terra_indigena INTERSECTS limite_bioma      |         0
+(6 linhas)
+
+
+=== R10 / R11: poligonos simples e regioes poligonais ===
+    (esperado: invalidas = 0 e nao_simples = 0)
+       tabela        | registros | invalidas | nao_simples 
+---------------------+-----------+-----------+-------------
+ desmatamento_anual  |     37152 |         0 |           0
+ estado              |         2 |         0 |           0
+ hidrografia         |     35061 |         0 |           0
+ limite_bioma        |         1 |         0 |           0
+ municipio           |        22 |         0 |           0
+ terra_indigena      |         8 |         0 |           0
+ unidade_conservacao |        19 |         0 |           0
+(7 linhas)
+
+
+=== Matriz DE-9IM municipio x bioma (10 maiores sobras) ===
+    Ver B.7.6: Within e falso apesar de sobras de fracoes de m2
+    municipio     |   de9im   | casa_within | casa_touches | area_fora_m2 
+------------------+-----------+-------------+--------------+--------------
+ Corumbá          | 212111212 | f           | f            |       0.0709
+ Porto Esperidião | 212111212 | f           | f            |       0.0002
+ Aquidauana       | 212111212 | f           | f            |       0.0000
+ Barão de Melgaço | 212111212 | f           | f            |       0.0000
+ Bodoquena        | 212111212 | f           | f            |       0.0000
+ Cáceres          | 212111212 | f           | f            |       0.0000
+ Coxim            | 212111212 | f           | f            |       0.0000
+ Curvelândia      | 212111212 | f           | f            |       0.0000
+ Glória D'Oeste   | 212111212 | f           | f            |       0.0000
+ Itiquira         | 212111212 | f           | f            |       0.0000
+(10 linhas)
+
+
+=== Excecao a R4: supressao do mesmo ano partilhando interior ===
+    Ver B.7.9: slivers de vetorizacao, nao dupla contagem
+ ano  | pares | area_sobreposta_m2 
+------+-------+--------------------
+ 2004 |     1 |               0.00
+ 2020 |     2 |               0.00
+ 2021 |     1 |               0.00
+ 2023 |     8 |               0.90
+ 2024 |     5 |               0.00
+ 2025 |     3 |               0.00
+(6 linhas)
+
+
+=== Triggers instalados ===
+       tabela        |       trigger       
+---------------------+---------------------
+ desmatamento_anual  | trg_desmatamento_rt
+ foco_calor          | trg_foco_rt
+ hidrografia         | trg_hidrografia_rt
+ municipio           | trg_municipio_r4
+ municipio           | trg_municipio_r8
+ terra_indigena      | trg_ti_rt
+ unidade_conservacao | trg_uc_rt
+(7 linhas)
+

@@ -1,0 +1,94 @@
+%% CSI803 - Banco de Dados Geograficos (UFOP/DECSI)
+%% DER da base "Supressao de vegetacao nativa e focos de calor no Pantanal"
+%% Renderizar em https://mermaid.live e exportar como docs/der.png
+erDiagram
+    ESTADO ||--o{ MUNICIPIO : "contem"
+    MUNICIPIO ||--o{ FOCO_CALOR : "registra"
+    SATELITE ||--o{ FOCO_CALOR : "detecta"
+    SATELITE ||--o{ DESMATAMENTO_ANUAL : "imageia"
+    CLASSE_OCUPACAO ||--o{ DESMATAMENTO_ANUAL : "classifica"
+    CLASSE_OCUPACAO ||--o{ HIDROGRAFIA : "classifica"
+
+    ESTADO {
+        char_2 sigla PK
+        varchar nome
+        char_2 geocodigo UK
+        numeric area_km2
+        geometry geom "MultiPolygon 4674"
+    }
+    MUNICIPIO {
+        char_7 geocodigo PK
+        varchar nome
+        char_2 sigla_uf FK
+        numeric area_km2
+        smallint ano_referencia
+        geometry geom "MultiPolygon 4674"
+    }
+    LIMITE_BIOMA {
+        integer id PK
+        varchar bioma
+        integer cd_bioma
+        numeric area_km2
+        geometry geom "MultiPolygon 4674"
+    }
+    UNIDADE_CONSERVACAO {
+        integer id PK
+        varchar nome
+        varchar categoria
+        varchar grupo
+        varchar esfera
+        smallint ano_criacao
+        geometry geom "MultiPolygon 4674"
+    }
+    TERRA_INDIGENA {
+        integer id PK
+        integer codigo_terra UK
+        varchar nome_terra
+        varchar etnia
+        varchar fase
+        geometry geom "MultiPolygon 4674"
+    }
+    DESMATAMENTO_ANUAL {
+        serial id PK
+        uuid uuid UK
+        varchar classe_principal FK
+        varchar classe
+        smallint ano
+        date data_imagem
+        numeric area_km2
+        char_2 sigla_uf
+        varchar satelite FK
+        varchar sensor
+        geometry geom "MultiPolygon 4674"
+    }
+    HIDROGRAFIA {
+        serial id PK
+        uuid uuid UK
+        varchar classe_principal FK
+        numeric area_km2
+        char_2 sigla_uf
+        varchar satelite
+        geometry geom "MultiPolygon 4674"
+    }
+    FOCO_CALOR {
+        uuid id_foco PK
+        timestamp data_hora_gmt
+        varchar satelite FK
+        char_7 cod_municipio FK
+        char_7 cod_municipio_src
+        varchar bioma
+        smallint dias_sem_chuva
+        numeric precipitacao_mm
+        numeric risco_fogo
+        numeric frp
+        geometry geom "Point 4674"
+    }
+    CLASSE_OCUPACAO {
+        varchar codigo PK
+        varchar descricao
+    }
+    SATELITE {
+        varchar codigo PK
+        varchar nome
+        varchar programa
+    }

@@ -1,0 +1,317 @@
+/* =============================================================================
+   SBDG Pantanal — estilo da aplicação.
+   Paleta sóbria: o mapa é o conteúdo, a interface não disputa atenção com ele.
+   ========================================================================== */
+
+:root {
+  --fundo:        #11161c;
+  --fundo-painel: #171e26;
+  --fundo-campo:  #0d1319;
+  --borda:        #2a3440;
+  --texto:        #e4e9ef;
+  --texto-fraco:  #94a3b2;
+  --destaque:     #4a9d7f;
+  --destaque-vivo:#5fc49e;
+  --fogo:         #e8743b;
+  --supressao:    #c0453f;
+  --agua:         #3d7ea6;
+  --protegida:    #7a9e3f;
+  --indigena:     #b08a3e;
+  --alerta:       #d9534f;
+  --ok:           #4a9d7f;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: var(--fundo); color: var(--texto);
+  font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ------------------------------------------------------------------ topo -- */
+.topo {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; padding: 10px 18px;
+  background: var(--fundo-painel); border-bottom: 1px solid var(--borda);
+}
+.titulo h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: .2px; }
+.subtitulo { margin: 2px 0 0; font-size: 12px; color: var(--texto-fraco); }
+
+.resumo { display: flex; gap: 20px; flex-wrap: wrap; }
+.resumo .item { text-align: right; }
+.resumo .valor { display: block; font-size: 16px; font-weight: 600; color: var(--destaque-vivo); }
+.resumo .rotulo { font-size: 11px; color: var(--texto-fraco); text-transform: uppercase; letter-spacing: .4px; }
+
+/* ----------------------------------------------------------------- corpo -- */
+.corpo { display: flex; height: calc(100% - 58px); }
+
+.painel {
+  width: 390px; flex: 0 0 390px; overflow-y: auto;
+  background: var(--fundo-painel); border-right: 1px solid var(--borda);
+}
+
+.abas { display: flex; border-bottom: 1px solid var(--borda); position: sticky; top: 0; background: var(--fundo-painel); z-index: 5; }
+.aba {
+  flex: 1; padding: 10px 4px; border: 0; border-bottom: 2px solid transparent;
+  background: transparent; color: var(--texto-fraco);
+  font-size: 12px; cursor: pointer; font-family: inherit;
+}
+.aba:hover { color: var(--texto); }
+.aba.ativa { color: var(--destaque-vivo); border-bottom-color: var(--destaque-vivo); }
+
+.secao { display: none; padding: 14px 16px 30px; }
+.secao.ativa { display: block; }
+
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px;
+     color: var(--texto-fraco); margin: 18px 0 8px; font-weight: 600; }
+h2:first-child { margin-top: 4px; }
+h3 { font-size: 13px; margin: 0 0 6px; font-weight: 600; }
+
+.nota { font-size: 12px; color: var(--texto-fraco); margin: 0 0 10px; }
+.nota.pequena { font-size: 11px; line-height: 1.45; }
+.nota code { background: var(--fundo-campo); padding: 1px 4px; border-radius: 3px; }
+
+/* --------------------------------------------------------------- camadas -- */
+.lista-camadas { display: flex; flex-direction: column; gap: 2px; }
+.camada-item {
+  /* flex-direction: row explicito porque a regra geral de `label` mais abaixo
+     usa `column`, e sem isso cada item da lista vira uma pilha. */
+  display: flex; flex-direction: row; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 4px; cursor: pointer;
+  color: var(--texto); font-size: 13px;
+}
+.camada-item:hover { background: #1e2832; }
+.camada-item input { cursor: pointer; }
+.camada-item .amostra { width: 14px; height: 14px; border-radius: 3px; flex: 0 0 14px; border: 1px solid rgba(255,255,255,.25); }
+.camada-item .rotulo { flex: 1; }
+.camada-item .contagem { font-size: 11px; color: var(--texto-fraco); font-variant-numeric: tabular-nums; }
+.camada-item.denso .rotulo::after { content: " ●"; color: var(--texto-fraco); font-size: 9px; vertical-align: middle; }
+
+/* --------------------------------------------------------------- filtros -- */
+.filtros { display: flex; flex-direction: column; gap: 8px; }
+label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--texto-fraco); }
+select, input[type=text], input[type=date], input[type=number], input[type=datetime-local] {
+  background: var(--fundo-campo); color: var(--texto);
+  border: 1px solid var(--borda); border-radius: 4px;
+  padding: 6px 8px; font: inherit; font-size: 13px;
+}
+select:focus, input:focus { outline: 2px solid var(--destaque); outline-offset: -1px; }
+
+.acoes { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+button {
+  background: #232e3a; color: var(--texto); border: 1px solid var(--borda);
+  border-radius: 4px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
+}
+button:hover:not(:disabled) { background: #2c3947; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primario { background: var(--destaque); border-color: var(--destaque); color: #07120e; font-weight: 600; }
+button.primario:hover:not(:disabled) { background: var(--destaque-vivo); }
+button.ativo { outline: 2px solid var(--destaque-vivo); }
+
+.linha-opcao { flex-direction: row; align-items: center; gap: 6px; margin: 10px 0; }
+.dica {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--borda); color: var(--texto-fraco);
+  font-size: 10px; cursor: help; flex: 0 0 15px;
+}
+
+/* -------------------------------------------------------------- consultas -- */
+.lista-consultas { display: flex; flex-direction: column; gap: 6px; }
+.consulta-item {
+  border: 1px solid var(--borda); border-radius: 5px; padding: 8px 10px;
+  cursor: pointer; background: var(--fundo-campo);
+}
+.consulta-item:hover { border-color: var(--destaque); }
+.consulta-item.ativa { border-color: var(--destaque-vivo); background: #1b2a24; }
+.consulta-item .ct { font-size: 13px; font-weight: 600; }
+.consulta-item .cd { font-size: 11px; color: var(--texto-fraco); margin-top: 3px; }
+.operadores { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.operador {
+  font-size: 10px; padding: 1px 6px; border-radius: 9px;
+  background: #223040; color: var(--texto-fraco); font-family: ui-monospace, Consolas, monospace;
+}
+
+/* -------------------------------------------------------------- resultado -- */
+.resultado { margin-top: 12px; }
+.resultado table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.resultado th, .resultado td {
+  text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--borda);
+}
+.resultado th { color: var(--texto-fraco); font-weight: 600; font-size: 11px;
+                text-transform: uppercase; letter-spacing: .3px; }
+.resultado td.num, .resultado th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.resultado tbody tr:hover { background: #1e2832; }
+
+.cartao {
+  background: var(--fundo-campo); border: 1px solid var(--borda);
+  border-radius: 5px; padding: 10px 12px; margin-bottom: 10px;
+}
+.cartao .numero { font-size: 20px; font-weight: 600; color: var(--destaque-vivo); }
+.cartao .rotulo { font-size: 11px; color: var(--texto-fraco); }
+
+.aviso { font-size: 11px; color: var(--texto-fraco); margin-top: 10px; min-height: 16px; }
+.aviso.truncado { color: var(--fogo); }
+
+.mensagem { border-radius: 5px; padding: 10px 12px; font-size: 12px; margin-top: 10px; }
+.mensagem.erro { background: #2e1a1a; border: 1px solid var(--alerta); }
+.mensagem.ok   { background: #16261f; border: 1px solid var(--ok); }
+.mensagem .cabeca { font-weight: 600; margin-bottom: 4px; }
+.mensagem .sql {
+  font-family: ui-monospace, Consolas, monospace; font-size: 11px;
+  background: #0b1016; padding: 6px 8px; border-radius: 3px; margin-top: 6px;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+/* ------------------------------------------------------------------ mapa -- */
+.mapa-area { flex: 1; position: relative; }
+#mapa { position: absolute; inset: 0; background: #0b1016; }
+
+.carregando {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; background: rgba(23,30,38,.95); border: 1px solid var(--borda);
+  border-radius: 20px; padding: 6px 16px; font-size: 12px; color: var(--texto);
+}
+.carregando.oculto { display: none; }
+
+.legenda {
+  position: absolute; bottom: 18px; right: 12px; z-index: 1000;
+  background: rgba(23,30,38,.94); border: 1px solid var(--borda);
+  border-radius: 5px; padding: 8px 10px; font-size: 11px; max-width: 230px;
+}
+.legenda .linha { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.legenda .amostra { width: 12px; height: 12px; border-radius: 2px; flex: 0 0 12px; border: 1px solid rgba(255,255,255,.25); }
+.legenda:empty { display: none; }
+
+/* Popups do Leaflet no tema escuro */
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: var(--fundo-painel); color: var(--texto); border: 1px solid var(--borda);
+}
+.leaflet-popup-content { margin: 10px 12px; font-size: 12px; }
+.leaflet-popup-content table { border-collapse: collapse; }
+.leaflet-popup-content td { padding: 2px 6px 2px 0; vertical-align: top; }
+.leaflet-popup-content td:first-child { color: var(--texto-fraco); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--texto-fraco); }
+.leaflet-bar a { background: var(--fundo-painel); color: var(--texto); border-color: var(--borda); }
+.leaflet-bar a:hover { background: #232e3a; }
+.leaflet-control-attribution {
+  background: rgba(23,30,38,.85) !important; color: var(--texto-fraco) !important;
+}
+.leaflet-control-attribution a { color: var(--texto-fraco) !important; }
+
+/* ---------------------------------------------------------------- gráficos */
+.grafico-bloco { margin-bottom: 20px; }
+
+/* O Chart.js com maintainAspectRatio:false dimensiona o canvas pelo elemento
+   que o contém. Sem uma altura explícita aqui, o canvas cresce a cada quadro
+   e o gráfico vira uma faixa vertical que ocupa o painel inteiro. */
+.grafico-caixa { position: relative; width: 100%; }
+.grafico-caixa canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+
+/* ------------------------------------------------------------- rótulos --- */
+/* Nome da feição desenhado sobre o mapa. O contorno escuro (text-shadow em
+   quatro direções) é o que mantém o texto legível tanto sobre a imagem de
+   satélite clara quanto sobre a escura — um fundo sólido atrás de cada nome
+   taparia o dado, que é justamente o que se quer ver. */
+.rotulo-mapa {
+  background: none !important;
+  border: none !important;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: .2px;
+  pointer-events: none;
+  text-shadow:
+     1px  1px 2px rgba(0,0,0,.95),
+    -1px  1px 2px rgba(0,0,0,.95),
+     1px -1px 2px rgba(0,0,0,.95),
+    -1px -1px 2px rgba(0,0,0,.95);
+  /* O divIcon é ancorado pelo canto; a translação centra o nome no ponto. */
+  transform: translate(-50%, -50%);
+  width: max-content;
+}
+
+.rotulo-estado {
+  color: #ffffff; font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px;
+}
+.rotulo-municipio           { color: #e8eef5; font-size: 11px; }
+.rotulo-unidade_conservacao { color: #c3e08a; font-size: 10px; }
+.rotulo-terra_indigena      { color: #e8c884; font-size: 10px; }
+
+/* Fundo da área do mapa, visível quando o mapa base está desligado. */
+#mapa { background: #0d1520; }
+
+/* Marca de camada recortada pelo bioma. Precisa ser lida antes de o usuário
+   comparar a forma com a de um mapa comum e concluir que o dado está errado. */
+.marca-recorte {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid #6b7f94;
+  border-radius: 3px;
+  color: #9db3c8;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  cursor: help;
+}
+
+.nota-camadas {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid #6b7f94;
+  background: rgba(107, 127, 148, .1);
+  color: #9db3c8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.nota-camadas strong { color: #c9d8e8; }
+
+/* ----------------------------------------------------- registro ponto/área */
+.oculto { display: none !important; }
+
+.seletor-modo {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.seletor-modo .modo-btn {
+  flex: 1;
+  padding: 7px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-fraco);
+  background: var(--fundo-campo);
+  border: 1px solid var(--borda);
+}
+.seletor-modo .modo-btn.ativo {
+  color: #07120e;
+  background: var(--destaque);
+  border-color: var(--destaque);
+}
+
+.formulario { display: flex; flex-direction: column; gap: 8px; }
+.campos-camada { display: flex; flex-direction: column; gap: 8px; }
+.coordenada {
+  font-size: 12px;
+  color: var(--texto-fraco);
+  background: var(--fundo-campo);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: 7px 9px;
+}
+.coordenada strong { color: var(--destaque-vivo); }
+
+.etiqueta-registro {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(95, 196, 158, .14);
+  border: 1px solid rgba(95, 196, 158, .4);
+  color: var(--destaque-vivo);
+  font-size: 11px;
+  font-weight: 600;
+}
